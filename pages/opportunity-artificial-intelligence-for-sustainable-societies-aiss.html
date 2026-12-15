@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="../assets/lib/antd.reset.min.css">
     <link rel="stylesheet" href="../assets/css/main.css">
     <link rel="stylesheet" href="../assets/css/detail-static.css">
+    <link rel="icon" type="image/png" href="../assets/images/logo_icon_compass_20261031_1842.png">
 </head>
 <body>
     <!-- Skip to main content link for accessibility -->
@@ -72,9 +73,7 @@
             <div class="detail-card">
                 <h3>Application Checklist</h3>
                 <ul>
-                    {{#CHECKLIST}}
-                    <li><input type="checkbox"> {{.}}</li>
-                    {{/CHECKLIST}}
+                    <li style="padding: 8px 0; color: #999;">No structured checklist found in eligibility</li>
                 </ul>
             </div>
         </div>
@@ -118,7 +117,7 @@
         <div class="detail-actions">
             <a href="https://aissprogram.eu/scholarships/" target="_blank" class="btn btn-primary">Official Page</a>
             <button class="btn btn-secondary" onclick="window.location.href='../index.html#/list'">Back to List</button>
-            <button class="btn btn-secondary" onclick="window.location.href='../index.html#/admin'">Edit in Admin</button>
+            <button class="btn btn-secondary" onclick="window.location.href='../admin.html'">Edit in Admin</button>
         </div>
     </main>
 

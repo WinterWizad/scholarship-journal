@@ -87,8 +87,12 @@ const App = (function() {
         }
 
         function getMonthGrid(cursor) {
-            const start = getMonday(new Date(cursor.getFullYear(), cursor.getMonth(), 1));
-            return Array.from({ length: 42 }, (_, i) => {
+            const first = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
+            const start = getMonday(first);
+            const daysInMonth = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0).getDate();
+            const offset = Math.round((first - start) / 86400000);
+            const weeks = Math.ceil((offset + daysInMonth) / 7);
+            return Array.from({ length: weeks * 7 }, (_, i) => {
                 const d = new Date(start);
                 d.setDate(start.getDate() + i);
                 return d;
@@ -291,6 +295,11 @@ const App = (function() {
                         const shown = expanded ? dayOpps : dayOpps.slice(0, 2);
                         const hidden = dayOpps.length - shown.length;
                         const openDay = () => {
+                            if (!inMonth) {
+                                setMonthCursor(new Date(d.getFullYear(), d.getMonth(), 1));
+                                setExpandedDay(null);
+                                return;
+                            }
                             if (!dayOpps.length) handleAdd(dateStr);
                             else setExpandedDay(expanded ? null : dateStr);
                         };
@@ -298,8 +307,10 @@ const App = (function() {
                             key: i,
                             className: `month-day${inMonth ? '' : ' is-outside'}${isToday ? ' is-today' : ''}${dayOpps.length ? ' has-notes' : ''}${expanded ? ' is-expanded' : ''}`,
                             role: 'button',
-                            tabIndex: 0,
-                            'aria-label': `${formatLongDate(d)}, ${dayOpps.length} deadline${dayOpps.length === 1 ? '' : 's'}. ${dayOpps.length ? 'Open to show them.' : 'Open to add one.'}`,
+                            tabIndex: inMonth ? 0 : -1,
+                            'aria-label': inMonth
+                                ? `${formatLongDate(d)}, ${dayOpps.length} deadline${dayOpps.length === 1 ? '' : 's'}. ${dayOpps.length ? 'Open to show them.' : 'Open to add one.'}`
+                                : `${formatLongDate(d)}. Go to that month.`,
                             onClick: openDay,
                             onKeyDown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDay(); } }
                         }, [
@@ -310,11 +321,12 @@ const App = (function() {
                                 role: 'button',
                                 tabIndex: 0,
                                 title: opp.title,
+                                'aria-label': opp.title,
                                 onClick: e => { e.stopPropagation(); handleEdit(opp); },
                                 onKeyDown: e => {
                                     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); handleEdit(opp); }
                                 }
-                            }, opp.title)) : []),
+                            }, h('span', { className: 'chip-label' }, opp.title))) : []),
                             hidden > 0 && h('span', {
                                 className: 'month-more',
                                 role: 'button',
@@ -364,13 +376,9 @@ const App = (function() {
                                 h('span', { className: `deadline-when ${inDays > 30 ? 'is-far' : ''}` }, daysUntilText(opp.deadline))
                             ]);
                         }))
-                        : h('p', { className: 'panel-empty' }, 'No deadline on the horizon. Add one when you find it.')
-                ]),
-
-                h('section', { className: 'dash-panel compass-card' }, [
-                    h('img', { src: ASSETS.owlMascot, alt: '', className: 'compass-avatar' }),
-                    h('div', { className: 'compass-body' }, [
-                        h('h2', { className: 'compass-title' }, 'Compass'),
+                        : h('p', { className: 'panel-empty' }, 'No deadline on the horizon. Add one when you find it.'),
+                    h('div', { className: 'panel-compass' }, [
+                        h('img', { src: ASSETS.owlMascot, alt: '', className: 'compass-avatar' }),
                         h('p', { className: 'compass-note' }, nextOpp
                             ? `Next deadline ${formatHumanDate(new Date(nextOpp.deadline))} · ${daysUntilText(nextOpp.deadline)}.`
                             : 'No deadline on the horizon. A good week to research.')

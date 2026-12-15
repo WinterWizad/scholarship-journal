@@ -177,12 +177,12 @@
       cursor: grab;
       touch-action: none;
       background:
-        radial-gradient(circle at 1px 1px, rgba(15, 118, 110, 0.09) 1px, transparent 0) 0 0 / 24px 24px,
-        #fff;
+        radial-gradient(circle at 1px 1px, rgba(140, 116, 80, 0.12) 1px, transparent 0) 0 0 / 28px 28px,
+        #fefcf7;
     }
     .canvas-wrap.dragging { cursor: grabbing; }
     svg#atlas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; user-select: none; }
-    .node { cursor: pointer; }
+    .node { cursor: pointer; transition: opacity .18s ease; }
     .node text { pointer-events: none; font-family: Inter, sans-serif; }
     .node .pill { transition: stroke .12s ease, stroke-width .12s ease; }
     .node:focus { outline: none; }
@@ -194,9 +194,10 @@
     .node.dim { opacity: .26; }
     .node.enter { animation: nodeIn .26s ease-out both; }
     @keyframes nodeIn { from { opacity: 0; } to { opacity: 1; } }
-    .link { transition: opacity .12s ease; }
-    svg#atlas.hovering .node:not(.hot) { opacity: .22; }
-    svg#atlas.hovering .link:not(.hot) { opacity: .08; }
+    .link { transition: opacity .18s ease, stroke-opacity .18s ease; }
+    /* Hover only lifts the path you are on - it never dims the rest of the map
+       (that full-screen flash on every pill was the blink to remove). */
+    svg#atlas.hovering .link.hot { stroke-opacity: .95; }
     /* Relation spotlight: selecting a record lights the path to its
        counterparts in other branches and quiets the rest of the map. */
     .node.spot-dim { opacity: .3; }
@@ -243,123 +244,200 @@
     .tooltip .tt-hint { margin-top: 5px; color: var(--faint); font-size: 11px; }
 
     /* ------------------------------------------------------------- inspector */
+    /* A field note clipped to the atlas: warm paper, the record's branch colour
+       as a spine, a serif title, facts as short pairs, relations as rows. */
     .inspector {
+      --insp-bg: #fffdf8;
+      --insp-line: #ece4d4;
+      --insp-ink: #20242c;
+      --insp-muted: #6d7078;
+      --insp-faint: #9a9488;
+      --insp-soft: #f6f1e6;
+      --insp-accent: #0f766e;
       position: absolute;
-      top: 0;
-      right: 0;
-      bottom: 0;
+      top: 10px;
+      right: 10px;
+      bottom: 10px;
       z-index: 6;
-      width: 360px;
+      width: 380px;
       display: flex;
       flex-direction: column;
-      background: #fff;
-      border-left: 1px solid var(--border);
-      transform: translateX(100%);
+      background: var(--insp-bg);
+      border: 1px solid var(--insp-line);
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(32, 36, 44, .13), 0 2px 6px rgba(32, 36, 44, .05);
+      transform: translateX(calc(100% + 16px));
       transition: transform .24s ease;
+      overflow: hidden;
     }
     .inspector.open { transform: translateX(0); }
+    .insp-grip { display: none; }
     .insp-head {
       position: relative;
-      padding: 14px 40px 12px 16px;
-      border-bottom: 1px solid var(--border);
+      flex: 0 0 auto;
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid var(--insp-line);
     }
-    .insp-crumb { font-size: 11px; color: var(--faint); line-height: 1.4; margin-bottom: 6px; }
-    .insp-head h2 { margin: 0 0 3px; font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.3; }
-    .insp-kind { font-size: 11.5px; color: var(--muted); }
+    .insp-head::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 4px;
+      background: var(--insp-accent);
+    }
+    .insp-top { display: flex; align-items: flex-start; gap: 10px; }
+    .insp-crumb {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding-top: 5px;
+      font: 500 10.5px Inter, sans-serif;
+      color: var(--insp-faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .insp-crumb i { font-style: normal; padding: 0 3px; opacity: .55; }
     .insp-close {
-      position: absolute; top: 10px; right: 10px;
+      flex: 0 0 auto;
       width: 26px; height: 26px;
-      font: 400 16px/1 Inter, sans-serif;
-      color: var(--muted);
+      font: 400 15px/1 Inter, sans-serif;
+      color: var(--insp-muted);
       background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 6px;
+      border: 1px solid var(--insp-line);
+      border-radius: 50%;
       cursor: pointer;
     }
-    .insp-close:hover { border-color: var(--teal); color: var(--teal); }
-    .insp-body { flex: 1 1 auto; overflow-y: auto; padding: 12px 16px; }
-    .meta { margin: 0; }
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 14px;
-      padding: 5px 0;
-      border-bottom: 1px solid #f1ede4;
-      font-size: 12px;
+    .insp-close:hover { color: var(--insp-accent); border-color: var(--insp-accent); }
+    .insp-close:focus-visible { outline: 2px solid var(--insp-accent); outline-offset: 1px; }
+    .insp-head h2 {
+      margin: 8px 0 9px;
+      font: 600 19px/1.28 Georgia, "Times New Roman", serif;
+      letter-spacing: -.01em;
+      color: var(--insp-ink);
     }
-    .meta-row:last-child { border-bottom: 0; }
-    .meta-row dt { color: var(--muted); flex: 0 0 auto; max-width: 45%; }
-    .meta-row dd { margin: 0; color: var(--text); font-weight: 600; text-align: right; word-break: break-word; }
-    .insp-section { margin-top: 14px; }
-    .insp-section h3 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
-    .item-list { display: flex; flex-direction: column; gap: 5px; }
-    .item-btn {
+    .insp-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      font: 600 10.5px Inter, sans-serif;
+      color: #4b4f57;
+      background: var(--insp-soft);
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag .st-dot { width: 6px; height: 6px; }
+    .insp-body { flex: 1 1 auto; overflow-y: auto; padding: 14px 16px 18px; }
+    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0; }
+    .fact { min-width: 0; }
+    .fact.wide { grid-column: 1 / -1; }
+    .fact dt { font: 600 10px Inter, sans-serif; color: var(--insp-faint); }
+    .fact dd { margin: 2px 0 0; font: 500 12px/1.45 Inter, sans-serif; color: var(--insp-ink); word-break: break-word; }
+    .insp-section { margin-top: 18px; }
+    .insp-section h3 {
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 2px;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 7px;
+      font: 600 11.5px Inter, sans-serif;
+      color: var(--insp-muted);
+    }
+    .insp-section h3 .count {
+      padding: 0 6px;
+      font-size: 10px;
+      line-height: 15px;
+      color: var(--insp-accent);
+      background: var(--insp-soft);
+      border-radius: 999px;
+    }
+    .insp-prose { margin: 0; font: 400 12.5px/1.6 Inter, sans-serif; color: #3c4048; }
+    .rel-list { display: flex; flex-direction: column; gap: 2px; }
+    .rel-card {
+      display: flex;
+      align-items: center;
+      gap: 9px;
       width: 100%;
-      padding: 7px 9px;
+      padding: 8px 9px;
       font: 500 12px Inter, sans-serif;
-      color: var(--text);
+      color: var(--insp-ink);
       text-align: left;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 7px;
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
       cursor: pointer;
     }
-    .item-btn:hover { border-color: var(--teal); background: var(--teal-light); }
-    .item-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
-    .item-btn .it-title { font-weight: 600; color: var(--ink); line-height: 1.35; }
-    .item-btn .it-meta { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+    .rel-card:hover { background: var(--insp-soft); }
+    .rel-card:focus-visible { outline: 2px solid var(--insp-accent); outline-offset: -2px; }
+    .rel-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; }
+    .rel-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .rel-title {
+      font-weight: 600;
+      line-height: 1.35;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    .rel-meta { font-size: 10.5px; color: var(--insp-muted); }
+    .rel-arrow { flex: 0 0 auto; font-size: 13px; color: var(--insp-faint); }
     .st-dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; background: var(--faint); }
     .st-dot.future { background: var(--teal); }
     .st-dot.tbd, .st-dot.cycle_between_dates, .st-dot.cty { background: var(--gold); }
     .st-dot.past { background: #a04f2a; }
     .st-dot.src { background: #334e68; }
-    .insp-note { margin-top: 10px; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
-    .insp-note b { color: var(--ink); }
+    .insp-note { margin: 10px 0 0; font: 400 11px/1.55 Inter, sans-serif; color: var(--insp-muted); }
+    .insp-note b { color: var(--insp-ink); }
+    .insp-sub { margin: 14px 0 0; font: 400 10.5px/1.5 Inter, sans-serif; color: var(--insp-faint); }
     .ctx-status {
       display: flex;
       align-items: center;
       gap: 7px;
-      margin: 0 0 10px;
-      padding: 7px 10px;
+      margin: 0 0 12px;
+      padding: 8px 10px;
       font: 600 12px Inter, sans-serif;
       color: var(--teal-dark);
       background: var(--teal-light);
-      border-radius: 7px;
+      border-radius: 8px;
     }
-    .ctx-status .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
-    .ctx-status .ctx-when { margin-left: auto; font-weight: 500; color: var(--muted); }
+    .ctx-status .dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .ctx-status .ctx-when { margin-left: auto; font-weight: 500; color: var(--insp-muted); }
     .ctx-status.pending { color: #8a6d16; background: #faf4e2; }
     .ctx-status.past { color: #a04f2a; background: #fbeee9; }
-    .insp-prose { margin: 0; font-size: 12px; line-height: 1.55; color: var(--text); }
-    .insp-sub { margin: 12px 0 0; font-size: 11px; color: var(--faint); line-height: 1.5; }
+    .stat-strip { display: flex; flex-wrap: wrap; gap: 18px; margin: 0 0 4px; }
+    .stat-strip span { font: 500 11px Inter, sans-serif; color: var(--insp-muted); }
+    .stat-strip b { font: 600 16px/1 Georgia, "Times New Roman", serif; color: var(--insp-ink); margin-right: 3px; }
     .insp-actions {
       flex: 0 0 auto;
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 6px;
-      padding: 10px 16px;
-      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      border-top: 1px solid var(--insp-line);
+      background: var(--insp-bg);
     }
     .insp-actions .btn {
-      font: 600 12px Inter, sans-serif;
-      color: var(--teal);
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 7px 11px;
+      font: 600 11.5px Inter, sans-serif;
+      color: var(--insp-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 7px 10px;
       text-decoration: none;
       cursor: pointer;
     }
-    .insp-actions .btn:hover { border-color: var(--teal); background: var(--teal-light); }
-    .insp-actions .btn.primary { color: #fff; background: var(--teal); border-color: var(--teal); }
-    .insp-actions .btn.primary:hover { background: #0d5e58; border-color: #0d5e58; }
-    .insp-empty { padding: 18px 2px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
-    .insp-empty b { color: var(--ink); }
+    .insp-actions .btn:hover { color: var(--insp-ink); background: var(--insp-soft); }
+    .insp-actions .btn:focus-visible { outline: 2px solid var(--insp-accent); outline-offset: 1px; }
+    .insp-actions .btn.primary {
+      margin-left: auto;
+      color: #fff;
+      background: var(--teal);
+      border-color: var(--teal);
+    }
+    .insp-actions .btn.primary:hover { color: #fff; background: #0d5e58; border-color: #0d5e58; }
+    .insp-empty { padding: 16px 2px; font: 400 12.5px/1.6 Inter, sans-serif; color: var(--insp-muted); }
+    .insp-empty b { color: var(--insp-ink); }
 
     /* ------------------------------------------------------------------ foot */
     .foot {
@@ -385,21 +463,32 @@
       .filter-summary { margin-left: 0; width: 100%; }
       .inspector {
         top: auto;
-        left: 0;
-        right: 0;
-        bottom: 0;
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
         width: auto;
-        max-height: 52%;
-        border-left: 0;
-        border-top: 1px solid var(--border);
-        transform: translateY(100%);
+        max-height: 56%;
+        border-radius: 16px;
+        transform: translateY(calc(100% + 12px));
       }
       .inspector.open { transform: translateY(0); }
+      .insp-grip {
+        display: block;
+        flex: 0 0 4px;
+        width: 40px;
+        height: 4px;
+        margin: 8px auto 0;
+        border-radius: 2px;
+        background: #d9d2c2;
+        touch-action: none;
+        cursor: grab;
+      }
+      .insp-actions .btn.primary { order: -1; flex: 1 1 100%; text-align: center; }
       .foot { display: none; }
     }
     @media (prefers-reduced-motion: reduce) {
       .node.enter { animation: none; }
-      .inspector, .hint, .node .pill, .link { transition: none; }
+      .inspector, .hint, .node, .node .pill, .link { transition: none; }
     }
   </style>
 </head>
@@ -473,7 +562,7 @@
   </main>
 
   <footer class="foot">
-    <span>Atlas build r10</span>
+    <span>Atlas build r13</span>
     <span class="dot">&middot;</span>
     <span id="generated"></span>
     <span class="dot">&middot;</span>
@@ -1116,7 +1205,7 @@
     function rect() { return wrap.getBoundingClientRect(); }
     function isWide() { return window.innerWidth > 760; }
     function panelOffset() {
-      return isWide() && inspector.classList.contains("open") ? 180 : 0;
+      return isWide() && inspector.classList.contains("open") ? 195 : 0;
     }
 
     function moveTo(s, tx, ty, animate) {
@@ -1310,26 +1399,38 @@
       tooltip.style.top = Math.max(6, Math.min(y, r.height - tooltip.offsetHeight - 10)) + "px";
     }
 
+    // Hover intent: the tooltip waits a beat, so sweeping across pills does
+    // not flash a tooltip on every node, and it is anchored to the pill
+    // instead of chasing the cursor (which re-rendered it constantly).
+    var hoverTimer = null;
+    var hoverId = null;
     nodesEl.addEventListener("mouseover", function (e) {
       var g = e.target.closest(".node");
       if (!g) return;
       var n = byId.get(g.getAttribute("data-id"));
-      if (!n) return;
-      markHot(n);
-      showTooltip(n, e.clientX, e.clientY);
-    });
-    nodesEl.addEventListener("mousemove", function (e) {
-      var g = e.target.closest(".node");
-      if (!g) return;
-      var n = byId.get(g.getAttribute("data-id"));
-      if (n) showTooltip(n, e.clientX, e.clientY);
+      if (!n || n.id === hoverId) return;
+      hoverId = n.id;
+      clearTimeout(hoverTimer);
+      hoverTimer = setTimeout(function () {
+        markHot(n);
+        var r = g.getBoundingClientRect();
+        showTooltip(n, r.right - 8, r.top + r.height / 2);
+      }, 260);
     });
     nodesEl.addEventListener("mouseout", function (e) {
       var g = e.target.closest(".node");
       if (!g) return;
       var to = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest(".node") : null;
       if (to === g) return;
+      hoverId = null;
+      clearTimeout(hoverTimer);
       clearHot();
+    });
+    // The entry animation must not keep its final opacity forever: with
+    // fill-mode both it would override every dimmed state (search, spotlight)
+    // on nodes that just appeared.
+    nodesEl.addEventListener("animationend", function (e) {
+      if (e.animationName === "nodeIn") e.target.classList.remove("enter");
     });
     // Keyboard users get the same context as the mouse: the tooltip follows focus.
     nodesEl.addEventListener("focusin", function (e) {
@@ -1358,13 +1459,95 @@
       while (n) { out.unshift(n.label); n = n.parent; }
       return out;
     }
-    function kindLabel(n) {
-      if (n.kind === "root") return "The whole map";
-      if (n.kind === "branch") return "Branch \u00b7 " + kidsOf(n).length + " groups";
-      if (n.kind === "group") return "Group \u00b7 " + kidsOf(n).length + " records";
-      if (n.branch === "cty") return "Country";
-      if (n.branch === "src") return "Source";
-      return "Opportunity";
+    // ---- the panel's own vocabulary --------------------------------------
+    var BRANCH_INTRO = {
+      opp: "Every recorded opportunity, grouped by what its deadline means right now.",
+      src: "The research registry behind the records: what was checked, what it found, and what is still missing.",
+      cty: "Only countries with matching opportunities, most available first - sources alone no longer count as a destination.",
+      fund: "The same opportunities, grouped by how much they fund."
+    };
+    function sourceDot(s) {
+      return s === "productive" ? "future" : s === "ineligible" || s === "bot_wall" ? "past" : s === "unverified" ? "src" : "tbd";
+    }
+    function tagHtml(text, dotClass) {
+      return '<span class="tag">' + (dotClass ? '<i class="st-dot ' + dotClass + '"></i>' : "") + esc(text) + '</span>';
+    }
+    function kindTag(n) {
+      if (n.kind === "root") return "Whole map";
+      if (n.kind === "branch") return "Branch";
+      if (n.kind === "group") return "Group";
+      if (n.recordType === "country") return "Country";
+      if (n.recordType === "source") return "Source";
+      if (n.recordType === "opportunity") return "Opportunity";
+      return "Coverage gap";
+    }
+    function tagsFor(n) {
+      var out = [tagHtml(kindTag(n))];
+      if (n.recordType === "source" && n.record) {
+        out.push(tagHtml(n.record.status || "pending", sourceDot(n.record.status)));
+        if (n.record.country) out.push(tagHtml(clean(n.record.country)));
+      } else if (n.recordType === "opportunity" && n.record) {
+        var st = statusOf(n.record);
+        out.push(tagHtml(st.label, n.record.deadlineStatus === "future" ? "future" : n.record.deadlineStatus === "past" ? "past" : "tbd"));
+        if (n.record.country) out.push(tagHtml(clean(n.record.country)));
+      } else if (n.children.length) {
+        out.push(tagHtml(kidsOf(n).length + " inside"));
+      }
+      return out.join("");
+    }
+    function factsOf(rows) {
+      if (!rows || !rows.length) return "";
+      return '<dl class="facts">' + rows.map(function (row) {
+        return '<div class="fact' + (row[2] ? " wide" : "") + '"><dt>' + esc(row[0]) + '</dt><dd>' + esc(row[1]) + '</dd></div>';
+      }).join("") + '</dl>';
+    }
+    function statusColor(s) {
+      if (s === "future") return TONE.open;
+      if (s === "past") return TONE.past;
+      if (s === "src") return "#334e68";
+      return TONE.pending;
+    }
+    function relRow(id, color, title, meta) {
+      return '<button type="button" class="rel-card" data-id="' + id + '">' +
+        '<span class="rel-dot" style="background:' + color + '"></span>' +
+        '<span class="rel-main"><span class="rel-title">' + esc(trunc(title, 70)) + '</span>' +
+        '<span class="rel-meta">' + esc(meta) + '</span></span>' +
+        '<span class="rel-arrow" aria-hidden="true">\u2192</span></button>';
+    }
+    function relSection(title, items) {
+      var html = '<div class="insp-section"><h3>' + esc(title) + ' <span class="count">' + items.length + '</span></h3><div class="rel-list">';
+      items.forEach(function (it) { html += relRow(it.node.id, statusColor(it.status), it.title, it.meta); });
+      return html + '</div></div>';
+    }
+    function countryBody(n) {
+      var rec = countryMap.get(n.record);
+      if (!rec) return "";
+      var vis = visibleCountryOpps(n.record);
+      var open = vis.filter(function (o) { return o.deadlineStatus === "future"; })
+        .sort(function (a, b) { return String(a.deadline || "9999").localeCompare(String(b.deadline || "9999")); });
+      var html = '<div class="stat-strip">' +
+        '<span><b>' + vis.length + '</b>matching</span>' +
+        '<span><b>' + open.length + '</b>open</span>' +
+        '<span><b>' + rec.sources + '</b>sources</span>' +
+        '</div>';
+      var hiddenOpps = rec.oppList.filter(function (o) { return !passes(o); }).length;
+      if (hiddenOpps) {
+        html += '<p class="insp-note">' + hiddenOpps + ' more opportunit' + (hiddenOpps === 1 ? "y" : "ies") +
+          ' hidden by the current filter.</p>';
+      }
+      return html;
+    }
+    function sourceBody(s) {
+      return factsOf([
+        ["Type", s.type || "n/a"],
+        ["Nepal eligible", s.nepal_eligible === true ? "Yes" : s.nepal_eligible === false ? "No" : "Unknown"],
+        ["Next check", s.next_check || "n/a"],
+        ["Last result", clean(s.last_result) || "n/a", true]
+      ]);
+    }
+    function branchBody(n) {
+      var intro = BRANCH_INTRO[n.branch] || "";
+      return intro ? '<p class="insp-prose">' + esc(intro) + '</p>' : "";
     }
 
     // Related records across branches - the reason the atlas beats a plain
@@ -1411,7 +1594,8 @@
           return {
             node: countryNode.get(c),
             title: c,
-            meta: rec.opps + " opportunities \u00b7 " + rec.sources + " sources",
+            meta: rec.opps + (rec.opps === 1 ? " opportunity" : " opportunities") + " \u00b7 " +
+              rec.sources + (rec.sources === 1 ? " source" : " sources"),
             status: "cty"
           };
         }));
@@ -1448,14 +1632,12 @@
         '<span class="dot"></span><span>' + esc(st.label) + '</span>' +
         (o.deadlineHuman ? ' <span class="ctx-when">' + esc(clean(o.deadlineHuman)) + '</span>' : '') +
         '</div>';
-      html += '<dl class="meta">' + [
+      html += factsOf([
         ["Provider", clean(o.provider)],
         ["Level", o.level ? o.level.charAt(0).toUpperCase() + o.level.slice(1) : "n/a"],
         ["Funding", (o.fundingPercent || 0) + "%" + (o.fundingType ? " \u00b7 " + o.fundingType : "")],
         ["Deadline", clean(o.deadlineHuman) || "See official site"]
-      ].map(function (row) {
-        return '<div class="meta-row"><dt>' + esc(row[0]) + '</dt><dd>' + esc(row[1]) + '</dd></div>';
-      }).join("") + '</dl>';
+      ]);
       html += prose("What it covers", o.coverage);
       html += prose("Can you apply", o.eligibility);
       html += prose("Summary", o.summary);
@@ -1469,75 +1651,54 @@
     }
 
     function buildInspector(n) {
-      var html = '<div class="insp-head">' +
-        '<button type="button" class="insp-close" data-act="close" aria-label="Close inspector">&times;</button>' +
-        '<div class="insp-crumb">' + pathOf(n).map(esc).join(" / ") + '</div>' +
-        '<h2>' + esc(n.label) + '</h2>' +
-        '<div class="insp-kind">' + esc(kindLabel(n)) + '</div></div>';
+      var accent = (BRANCH[n.branch] || BRANCH.root).link;
+      var fullPath = pathOf(n).join(" / ");
+      var html = '<div class="insp-grip" aria-hidden="true"></div>' +
+        '<div class="insp-head" style="--insp-accent:' + accent + '">' +
+          '<div class="insp-top">' +
+            '<div class="insp-crumb" title="' + esc(fullPath) + '">' + pathOf(n).map(esc).join('<i>\u203a</i>') + '</div>' +
+            '<button type="button" class="insp-close" data-act="close" aria-label="Close inspector">&times;</button>' +
+          '</div>' +
+          '<h2>' + esc(n.label) + '</h2>' +
+          '<div class="insp-tags">' + tagsFor(n) + '</div>' +
+        '</div>';
 
-      var related = relatedGroups(n);
-      html += '<div class="insp-body">';
-      if (n.recordType === "opportunity") {
-        html += opportunityContext(n.record);
-      } else if (n.meta.length) {
-        html += '<dl class="meta">' + n.meta.map(function (row) {
-          return '<div class="meta-row"><dt>' + esc(row[0]) + '</dt><dd>' + esc(row[1]) + '</dd></div>';
-        }).join("") + '</dl>';
-      }
+      var body = "";
+      if (n.recordType === "opportunity") body += opportunityContext(n.record);
+      else if (n.recordType === "source") body += sourceBody(n.record);
+      else if (n.recordType === "country") body += countryBody(n);
+      else if (n.kind === "branch") body += branchBody(n);
+      else if (n.meta.length) body += factsOf(n.meta.map(function (row) { return [row[0], row[1], String(row[1]).length > 34]; }));
 
-      related.forEach(function (g) {
-        html += '<div class="insp-section"><h3>' + esc(g.title) + ' \u00b7 ' + g.items.length + '</h3><div class="item-list">';
-        g.items.forEach(function (it) {
-          html += '<button type="button" class="item-btn" data-id="' + it.node.id + '">' +
-            '<span class="it-title">' + esc(trunc(it.title, 52)) + '</span>' +
-            '<span class="it-meta"><i class="st-dot ' + esc(it.status || "") + '"></i>' + esc(it.meta) + '</span>' +
-            '</button>';
-        });
-        html += '</div></div>';
-      });
+      relatedGroups(n).forEach(function (g) { body += relSection(g.title, g.items); });
 
-      if (n.recordType === "country") {
-        var rec0 = countryMap.get(n.record);
-        var hiddenOpps = rec0 ? rec0.oppList.filter(function (o) { return !passes(o); }).length : 0;
-        if (hiddenOpps) {
-          html += '<p class="insp-note">' + hiddenOpps + ' more opportunit' + (hiddenOpps === 1 ? "y" : "ies") +
-            ' hidden by the current filter.</p>';
-        }
-      }
-
-      var kids = n.children.filter(function (c) { return !c.hidden; });
+      var kids = kidsOf(n);
       if (kids.length) {
-        html += '<div class="insp-section"><h3>Contains ' + kids.length + '</h3><div class="item-list">';
+        body += '<div class="insp-section"><h3>' + (n.kind === "root" ? "Branches" : "Contains") +
+          ' <span class="count">' + kids.length + '</span></h3><div class="rel-list">';
         kids.slice(0, 14).forEach(function (c) {
-          html += '<button type="button" class="item-btn" data-id="' + c.id + '">' +
-            '<span class="it-title">' + esc(trunc(c.label, 46)) + '</span>' +
-            '<span class="it-meta">' + esc(c.sub ? trunc(c.sub, 20) : c.children.length ? c.children.length + " inside" : "") + '</span>' +
-            '</button>';
+          body += relRow(c.id, (BRANCH[c.branch] || BRANCH.root).link, c.label,
+            c.sub || (c.children.length ? kidsOf(c).length + " inside" : ""));
         });
-        html += '</div>';
+        body += '</div>';
         if (kids.length > 14) {
-          html += '<p class="insp-note">' + (kids.length - 14) + ' more - unfold the pill on the map to see them all.</p>';
+          body += '<p class="insp-note">' + (kids.length - 14) + ' more \u2014 unfold the pill on the map to see them all.</p>';
         }
-      }
-      if (!n.meta.length && !n.children.length && !related.length) {
-        html += '<div class="insp-empty">No extra details recorded for this node.</div>';
       }
       if (n.kind === "root") {
-        html += '<p class="insp-note">This map joins four views of the same data: <b>opportunities</b> you recorded, the <b>sources</b> they came from, the <b>countries</b> involved and the <b>funding</b> levels. Click a branch to unfold it; select any pill for details.</p>';
+        body += '<p class="insp-note">This map joins four views of the same data: <b>opportunities</b> you recorded, the <b>sources</b> they came from, the <b>countries</b> involved and the <b>funding</b> levels. Click a branch to unfold it; select any pill for details.</p>';
       }
-      html += '</div>';
+      if (!body) body = '<div class="insp-empty">No extra details recorded for this node.</div>';
+      html += '<div class="insp-body">' + body + '</div>';
 
       html += '<div class="insp-actions">';
-      if (history.length) {
-        html += '<button type="button" class="btn" data-act="back">&larr; Back</button>';
-      }
+      if (history.length) html += '<button type="button" class="btn" data-act="back">\u2190 Back</button>';
+      html += '<button type="button" class="btn" data-act="center">Center</button>';
       if (n.url) {
         html += '<a class="btn primary" href="' + esc(n.url) + '" target="_blank" rel="noopener">Open official page</a>';
+      } else if (n.children.length) {
+        html += '<button type="button" class="btn primary" data-act="toggle">' + (n.collapsed ? "Unfold" : "Fold") + '</button>';
       }
-      if (n.children.length) {
-        html += '<button type="button" class="btn" data-act="toggle">' + (n.collapsed ? "Unfold" : "Fold") + '</button>';
-      }
-      html += '<button type="button" class="btn" data-act="center">Center on map</button>';
       html += '</div>';
 
       inspector.innerHTML = html;
@@ -1607,7 +1768,7 @@
       var sy = (n.y - n.h / 2) * cam.scale + cam.ty;
       var sw = n.w * cam.scale;
       var sh = n.h * cam.scale;
-      var visible = sx >= 0 && sy >= 0 && sx + sw <= r.width - (isWide() ? 360 : 0) && sy + sh <= r.height;
+      var visible = sx >= 0 && sy >= 0 && sx + sw <= r.width - (isWide() ? 390 : 0) && sy + sh <= r.height;
       if (!wasOpen || !visible) centerOn(n, Math.max(cam.scale, 0.9), true);
     }
 
@@ -1647,6 +1808,31 @@
         select(child);
       }
     });
+
+    // Phone sheet: drag the grip down to dismiss - a handle that does nothing
+    // would be a lie. Desktop has no grip.
+    var sheetDrag = null;
+    inspector.addEventListener("pointerdown", function (e) {
+      if (isWide() || !e.target.closest(".insp-grip")) return;
+      sheetDrag = { id: e.pointerId, y: e.clientY, dy: 0 };
+      inspector.style.transition = "none";
+      try { e.target.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+    });
+    inspector.addEventListener("pointermove", function (e) {
+      if (!sheetDrag || e.pointerId !== sheetDrag.id) return;
+      sheetDrag.dy = Math.max(0, e.clientY - sheetDrag.y);
+      inspector.style.transform = "translateY(" + sheetDrag.dy + "px)";
+    });
+    function endSheetDrag() {
+      if (!sheetDrag) return;
+      var shouldClose = sheetDrag.dy > 80;
+      sheetDrag = null;
+      inspector.style.transition = "";
+      inspector.style.transform = "";
+      if (shouldClose) closeInspector();
+    }
+    inspector.addEventListener("pointerup", endSheetDrag);
+    inspector.addEventListener("pointercancel", endSheetDrag);
 
     // ------------------------------------------------------- unfold / fold
     function expandTo(n) {

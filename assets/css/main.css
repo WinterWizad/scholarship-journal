@@ -114,6 +114,11 @@ body {
     font-weight: 400;
 }
 
+/* Form controls keep the page's typefaces instead of falling back to Arial. */
+button, input, select, textarea {
+    font-family: inherit;
+}
+
 a {
     color: var(--accent);
     text-decoration: none;
@@ -143,7 +148,7 @@ a:focus-visible {
 
 /* ===== LAYOUT ===== */
 .app-layout {
-    min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
 }
@@ -1439,10 +1444,6 @@ h2 {
     background: var(--card-bg-hover);
 }
 
-.list-row + .list-row {
-    border-top: 1px solid var(--border-color-light);
-}
-
 .list-row-main {
     min-width: 0;
 }
@@ -1588,7 +1589,8 @@ h2 {
 }
 
 /* Month calendar */
-.panel-month { grid-row: span 2; }
+.panel-month, .panel-upcoming { grid-row: span 2; }
+.ledger-line, .month-day-number, .deadline-date, .deadline-when { font-variant-numeric: tabular-nums; }
 .month-head {
     display: flex;
     align-items: flex-start;
@@ -1630,9 +1632,19 @@ h2 {
 .month-day:hover { background: var(--card-bg-hover); }
 .month-day:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .month-day.is-outside { background: transparent; color: var(--muted); opacity: 0.55; }
-.month-day.is-today { background: var(--primary-lighter); box-shadow: inset 0 0 0 2px var(--accent); }
+.month-day.is-today { background: var(--primary-lighter); }
 .month-day-number { font-family: var(--font-diary); font-size: var(--text-body-sm); font-weight: 600; line-height: 1; }
-.month-day.is-today .month-day-number { color: var(--accent); font-weight: 700; }
+.month-day.is-today .month-day-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+}
 .month-chip {
     display: block;
     min-width: 0;
@@ -1648,10 +1660,19 @@ h2 {
     cursor: pointer;
 }
 .month-chip:hover { background: var(--accent); color: var(--accent-ink); }
+.month-chip .chip-label {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 .month-more { font-size: var(--text-caption); font-weight: 600; color: var(--muted); cursor: pointer; }
 .month-more:hover { color: var(--accent); }
 .month-add { font-size: var(--text-caption); font-weight: 600; color: var(--accent); cursor: pointer; }
 .deadline-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.panel-upcoming .deadline-list { flex: 1; }
+.panel-upcoming .deadline-row { flex: 1; }
 .deadline-row {
     display: grid;
     grid-template-columns: 58px minmax(0, 1fr) auto;
@@ -1674,16 +1695,15 @@ h2 {
 .deadline-when { font-size: var(--text-body-sm); font-weight: 600; color: var(--accent); white-space: nowrap; }
 .deadline-when.is-far { color: var(--muted); font-weight: 500; }
 
-/* Compass note */
-.compass-card {
-    flex-direction: row;
+/* Compass note at the foot of the upcoming list */
+.panel-compass {
+    display: flex;
+    align-items: center;
     gap: var(--space-3);
-    align-items: flex-start;
-    background: var(--surface);
+    margin-top: auto;
+    padding-top: var(--space-3);
 }
-.compass-avatar { width: 44px; height: 44px; border-radius: 50%; flex: none; }
-.compass-body { min-width: 0; }
-.compass-title { margin: 0 0 var(--space-1); font-size: var(--text-body-sm); font-weight: 700; }
+.compass-avatar { width: 36px; height: 36px; border-radius: 50%; flex: none; }
 .compass-note { margin: 0; font-family: var(--font-diary); font-size: var(--text-body-sm); line-height: 1.5; color: var(--ink); }
 
 @media (max-width: 1100px) {
@@ -1707,13 +1727,13 @@ h2 {
     .month-grid { grid-auto-rows: minmax(64px, auto); gap: 3px; }
     .month-weekdays { gap: 3px; }
     .month-day { padding: var(--space-1); min-height: 64px; gap: 0; }
-    .month-weekdays span { font-size: 10px; padding: 0; }
+    .month-weekdays span { padding: 0; }
     .month-chip {
         height: 18px;
         padding: 0;
         background: transparent;
-        font-size: 0;
     }
+    .month-chip .chip-label { display: none; }
     .month-chip::before {
         content: '';
         display: block;
@@ -1723,7 +1743,5 @@ h2 {
         border-radius: 50%;
         background: var(--accent);
     }
-    .month-more { font-size: 10px; line-height: 1; }
-    .month-add { font-size: 10px; }
-    .month-day.is-today { box-shadow: inset 0 0 0 1px var(--accent); }
+    .month-more { line-height: 1; }
 }

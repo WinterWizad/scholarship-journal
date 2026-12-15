@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "lastUpdated": "2026-12-15T12:30:27.114871",
+  "lastUpdated": "2026-12-15T16:39:40.602883",
   "opportunities": [
     {
       "id": "erasmus-mundus-ulb-led-consortium-data-engineering-and-artificial-intelligence-deai-joint-master",
@@ -37,7 +37,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-15T12:30:27.069114"
+      "updatedAt": "2026-12-15T16:39:40.478885"
     },
     {
       "id": "tempus-public-foundation-hungary-stipendium-hungaricum-scholarship",
@@ -73,7 +73,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-12-15",
-      "updatedAt": "2026-12-15T12:30:27.114871"
+      "updatedAt": "2026-12-15T16:39:40.601883"
     },
     {
       "id": "vu-amsterdam-vu-fellowship-programme-vufp",
@@ -110,7 +110,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-11-08",
-      "updatedAt": "2026-12-15T12:30:27.080679"
+      "updatedAt": "2026-12-15T16:39:40.532082"
     },
     {
       "id": "erasmus-mundus-tallinn-university-led-consortium-artificial-intelligence-for-sustainable-societies-aiss",
@@ -145,7 +145,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-12-15",
-      "updatedAt": "2026-12-15T12:30:27.082676"
+      "updatedAt": "2026-12-15T16:39:40.558293"
     },
     {
       "id": "erasmus-mundus-upf-led-consortium-erasmus-mundus-joint-master-in-artificial-intelligence-emai",
@@ -181,7 +181,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-12-15",
-      "updatedAt": "2026-12-15T12:30:27.083673"
+      "updatedAt": "2026-12-15T16:39:40.577312"
     },
     {
       "id": "kaist-kaist-scholarship-for-international-graduate-students",
@@ -217,7 +217,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-15T12:30:27.074143"
+      "updatedAt": "2026-12-15T16:39:40.506964"
     },
     {
       "id": "university-of-twente-university-of-twente-scholarship-uts",
@@ -255,7 +255,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-26",
-      "updatedAt": "2026-12-15T12:30:27.067964"
+      "updatedAt": "2026-12-15T16:39:40.460265"
     },
     {
       "id": "eth-zurich-excellence-scholarship-opportunity-programme-esop",
@@ -290,7 +290,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-26",
-      "updatedAt": "2026-12-15T12:30:27.066443"
+      "updatedAt": "2026-12-15T16:39:40.445746"
     },
     {
       "id": "east-west-center-graduate-degree-fellowship",
@@ -326,7 +326,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-26",
-      "updatedAt": "2026-12-15T12:30:27.064915"
+      "updatedAt": "2026-12-15T16:39:40.443152"
     },
     {
       "id": "university-of-groningen-eric-bleumink-fellowship",
@@ -362,7 +362,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-15T12:30:27.078672"
+      "updatedAt": "2026-12-15T16:39:40.519560"
     },
     {
       "id": "university-of-cambridge-gates-cambridge-scholarship",
@@ -398,7 +398,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-15T12:30:27.077675"
+      "updatedAt": "2026-12-15T16:39:40.516560"
     },
     {
       "id": "government-of-ireland-hea-government-of-ireland-international-education-scholarship",
@@ -433,7 +433,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-15T12:30:27.070624"
+      "updatedAt": "2026-12-15T16:39:40.492453"
     },
     {
       "id": "government-of-japan-mext-mext-scholarship-research-student-master-s-route",
@@ -468,7 +468,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-15T12:30:27.072640"
+      "updatedAt": "2026-12-15T16:39:40.504457"
     },
     {
       "id": "mcgill-university-mccall-macbain-scholarship",
@@ -503,7 +503,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-15T12:30:27.075662"
+      "updatedAt": "2026-12-15T16:39:40.510540"
     },
     {
       "id": "uk-government-nine-uk-universities-sparck-ai-scholarship",
@@ -540,7 +540,42 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-15T12:30:27.076671"
+      "updatedAt": "2026-12-15T16:39:40.512546"
+    },
+    {
+      "id": "chinese-embassy-in-nepal-china-scholarship-council-chinese-government-scholarship-bilateral-program",
+      "slug": "chinese-government-scholarship-bilateral-program",
+      "provider": "Chinese Embassy in Nepal / China Scholarship Council",
+      "title": "Chinese Government Scholarship (Bilateral Program)",
+      "country": "China",
+      "level": "master",
+      "fundingPercent": 100,
+      "fundingType": "full",
+      "coverage": "- Tuition, accommodation, monthly stipend and medical insurance for a master's degree in China",
+      "deadline": "",
+      "deadlineHuman": "see official site",
+      "deadlineStatus": "tbd",
+      "url": "https://np.china-embassy.gov.cn/eng/StudyinChina/jxj/",
+      "summary": "Chinese government scholarship nominated through the embassy in Kathmandu; the scholarship selects students first and places them at Chinese universities.",
+      "eligibility": "Nepali citizens with a bachelor's degree; master's applicants normally under 35; documents reviewed by the embassy and the China Scholarship Council.",
+      "tags": [
+        "ai",
+        "china",
+        "full"
+      ],
+      "universities": [
+        "Chinese Embassy in Nepal / China Scholarship Council"
+      ],
+      "fields": [],
+      "confidence": 0.7,
+      "failureMode": "cycle_between_dates",
+      "source": "agent-sweep",
+      "verifiedAt": "2026-12-15",
+      "notes": "",
+      "documents": [],
+      "tasks": [],
+      "createdAt": "2026-12-15",
+      "updatedAt": "2026-12-15T16:39:40.543106"
     },
     {
       "id": "government-of-turkiye-ytb-turkiye-scholarships-turkiye-burslari",
@@ -576,7 +611,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-12-15",
-      "updatedAt": "2026-12-15T12:30:27.113854"
+      "updatedAt": "2026-12-15T16:39:40.589876"
     }
   ]
 }
