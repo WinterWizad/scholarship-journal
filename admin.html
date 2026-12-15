@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Journal — My Scholarship Journal</title>
+  <meta name="description" content="My private research notebook for tracking scholarship applications. Local-first, no account needed.">
+  <meta name="theme-color" content="#0f766e">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: https:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; img-src 'self' data: https:; connect-src 'self' https:;">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logo_icon_compass_20261031_1842.png">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+  <div id="root" class="app-layout">
+    <div id="root-loading" style="position:fixed;inset:0;background:#fdfbf7;display:flex;align-items:center;justify-content:center;z-index:1000;">
+      <div style="width:48px;height:48px;border:2px solid #c47f3e;border-top-color:#1a1a2e;border-radius:50%;animation:spin .8s linear infinite;"></div>
+    </div>
+    <div id="error-display" style="color:#1a1a2e;background:#ffe6e6;padding:16px;border-radius:6px;border:1px solid #c47f3e;margin-top:16px;font-family:'Inter',sans-serif;font-size:13px;white-space:pre-wrap;display:none;"></div>
+  </div>
+
+  <!-- Embedded data -->
+  <script src="assets/js/data-embedded.js"></script>
+  <!-- Local React & Ant Design v4 -->
+  <script src="assets/lib/react.min.js"></script>
+  <script src="assets/lib/react-dom.min.js"></script>
+  <script src="assets/lib/antd.v4.min.js"></script>
+  <script src="assets/lib/dayjs.min.js"></script>
+  <!-- App Modules -->
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/filters.js"></script>
+  <script src="assets/js/calendar.js"></script>
+  <script src="assets/js/admin.js"></script>
+  <script>
+    window.__hideLoadingFallback = function() {
+      const el = document.getElementById('root-loading');
+      if (el) el.style.display = 'none';
+    };
+    if (window.dayjs) {
+      const dayjs = window.dayjs;
+      if (dayjs.plugin) {
+        try { dayjs.extend(dayjs.plugin.utc || function() {}); } catch(e) {}
+        try { dayjs.extend(dayjs.plugin.timezone || function() {}); } catch(e) {}
+      }
+      window.dayjs = dayjs;
+    }
+    window.checkLibs = function() {
+      const libs = { React: !!window.React, ReactDOM: !!window.ReactDOM, antd: !!window.antd, dayjs: !!window.dayjs, DataStore: !!window.DataStore, AdminPanel: !!window.AdminPanel };
+      console.log('Library check:', libs);
+      const missing = Object.entries(libs).filter(([k,v]) => !v);
+      if (missing.length) {
+        const el = document.getElementById('error-display');
+        el.textContent = 'Missing libraries: ' + missing.map(([k])=>k).join(', ');
+        el.style.display = 'block';
+      }
+    };
+    window.onload = function() {
+      window.checkLibs();
+      window.__hideLoadingFallback();
+      if (window.AdminPanel && window.ReactDOM) {
+        const root = window.ReactDOM.createRoot(document.getElementById('root'));
+        root.render(window.React.createElement(window.AdminPanel.AdminPanelComponent));
+      }
+    };
+  </script>
+</body>
+</html>

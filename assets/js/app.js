@@ -1,0 +1,787 @@
+/**
+ * Main App - Initialization and page rendering
+ * Design System: "Compass" Theme (taste-skill compliant)
+ */
+
+const App = (function() {
+    const h = (...args) => window.React?.createElement(...args);
+    const antd = window.antd || {};
+    const DataStore = window.DataStore || {};
+    const UI = window.UI || {};
+    const Filters = window.Filters || {};
+    const Router = window.Router || {};
+
+    let isReact = !!window.React;
+
+    const ASSETS = window.ASSETS || {
+        logo: 'assets/images/logo_icon_compass_20261031_1842.png',
+        heroBg: 'assets/images/hero_webp_20261031_1825.png',
+        owlMascot: 'assets/images/mascot_neutral_perched_20261031_1826.png',
+        emptyStates: {
+            'default': 'assets/images/empty_no_opportunities_20261031_1829.png',
+            'no-opportunities': 'assets/images/empty_no_opportunities_20261031_1829.png',
+            'no-results': 'assets/images/empty_no_results_20261031_1829.png',
+            'offline': 'assets/images/empty_offline_20261031_1830.png',
+            'first-visit': 'assets/images/empty_first_visit_20261031_1830.png',
+            'error': 'assets/images/empty_error_20261031_1831.png',
+            'success': 'assets/images/empty_success_20261031_1831.png'
+        },
+        studentAvatars: 'assets/images/student_avatars_diverse_20261031_1525.png',
+        ogImage: 'assets/images/og_image_scholarship_tracker_20261031_1526.png'
+    };
+
+    function getEmptyForm() {
+        return {
+            id: '', slug: '', provider: '', title: '', country: '', level: 'master',
+            fundingPercent: 100, fundingType: 'full', coverage: '',
+            deadline: '', deadlineHuman: '', deadlineStatus: 'future',
+            url: '', summary: '', eligibility: '',
+            tags: [], universities: [], fields: [],
+            confidence: 1.0, failureMode: null,
+            source: 'manual', verifiedAt: new Date().toISOString().split('T')[0],
+            notes: '', documents: [], tasks: [],
+            applicationStatus: 'saved', priority: 'medium', interestLevel: 'medium',
+            personalNotes: '', appliedAt: null, interviewDate: null, offerDate: null,
+            rejectedAt: null, documentLinks: [], reminderDate: null, mood: 'neutral'
+        };
+    }
+
+    function DashboardView() {
+        const useState = (...args) => window.React?.useState(...args);
+        const useEffect = (...args) => window.React?.useEffect(...args);
+        const [opps, setOpps] = useState([]);
+        const [monthCursor, setMonthCursor] = useState(() => {
+            const d = new Date();
+            return new Date(d.getFullYear(), d.getMonth(), 1);
+        });
+        const [expandedDay, setExpandedDay] = useState(null);
+        const [selectedId, setSelectedId] = useState(null);
+        const [formMode, setFormMode] = useState(null);
+        const [formValues, setFormValues] = useState(getEmptyForm());
+
+        const byDay = groupByDeadline(opps);
+        const selectedOpp = opps.find(o => o.id === selectedId);
+        const todayStr = formatDate(new Date());
+
+        useEffect(() => {
+            const unsub = DataStore.onChange(data => {
+                setOpps(data?.opportunities || []);
+            });
+            DataStore.init();
+            return unsub;
+        }, []);
+
+        // Bring the note editor into view when it opens.
+        useEffect(() => {
+            if (formMode || selectedId) {
+                const el = document.querySelector('.calendar-view .opportunity-form, .calendar-view .opportunity-detail');
+                if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }, [formMode, selectedId]);
+
+        function getMonday(d) {
+            const date = new Date(d);
+            const day = date.getDay() || 7;
+            date.setDate(date.getDate() - day + 1);
+            return date;
+        }
+
+        function getMonthGrid(cursor) {
+            const start = getMonday(new Date(cursor.getFullYear(), cursor.getMonth(), 1));
+            return Array.from({ length: 42 }, (_, i) => {
+                const d = new Date(start);
+                d.setDate(start.getDate() + i);
+                return d;
+            });
+        }
+
+        function groupByDeadline(ops) {
+            const map = {};
+            ops.forEach(o => {
+                if (o.deadline) {
+                    if (!map[o.deadline]) map[o.deadline] = [];
+                    map[o.deadline].push(o);
+                }
+            });
+            return map;
+        }
+
+        function formatDate(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function prevMonth() {
+            setMonthCursor(m => new Date(m.getFullYear(), m.getMonth() - 1, 1));
+            setExpandedDay(null);
+        }
+
+        function nextMonth() {
+            setMonthCursor(m => new Date(m.getFullYear(), m.getMonth() + 1, 1));
+            setExpandedDay(null);
+        }
+
+        function thisMonth() {
+            const d = new Date();
+            setMonthCursor(new Date(d.getFullYear(), d.getMonth(), 1));
+            setExpandedDay(null);
+        }
+
+        function handleAdd(dateStr) {
+            setFormMode('add');
+            setFormValues({
+                ...getEmptyForm(),
+                deadline: dateStr,
+                deadlineHuman: dateStr ? formatHumanDate(new Date(dateStr)) : ''
+            });
+        }
+
+        function handleEdit(opp) {
+            setSelectedId(opp.id);
+            setFormMode('edit');
+            setFormValues({ ...opp });
+        }
+
+        function handleSave() {
+            if (formMode === 'add') {
+                DataStore.create(formValues);
+            } else if (formMode === 'edit' && formValues.id) {
+                DataStore.update(formValues.id, formValues);
+            }
+            setFormMode(null);
+            setSelectedId(null);
+        }
+
+        function handleCancel() {
+            setFormMode(null);
+            setSelectedId(null);
+        }
+
+        function handleDelete(id) {
+            if (window.confirm('Remove this opportunity?')) {
+                DataStore.delete(id);
+                setSelectedId(null);
+            }
+        }
+
+        // Dashboard figures - all computed from the journal, nothing invented.
+        const today = new Date();
+        const monthDays = getMonthGrid(monthCursor);
+        const monthLabel = monthCursor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        const monthDeadlines = opps.filter(o => {
+            if (!o.deadline) return false;
+            const d = new Date(o.deadline + 'T00:00:00');
+            return d.getFullYear() === monthCursor.getFullYear() && d.getMonth() === monthCursor.getMonth();
+        }).length;
+        const upcoming = opps
+            .filter(o => o.deadline && o.deadline >= todayStr)
+            .sort((a, b) => (a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : 0));
+        const nextOpp = upcoming[0];
+        const countries = new Set(opps.map(o => o.country).filter(Boolean)).size;
+        const fullRides = opps.filter(o => o.fundingPercent >= 100).length;
+        const applied = opps.filter(o => ['applying', 'interview', 'offer', 'rejected'].includes(o.applicationStatus)).length;
+        const interviews = opps.filter(o => o.applicationStatus === 'interview').length;
+        const offers = opps.filter(o => o.applicationStatus === 'offer').length;
+        const ledger = [
+            [opps.length, 'tracked'],
+            [applied, 'applied'],
+            [interviews, 'interviewing'],
+            [offers, 'offers']
+        ];
+
+        function daysBetween(from, iso) {
+            const d = new Date(iso + 'T00:00:00');
+            const start = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+            return Math.round((d - start) / 86400000);
+        }
+
+        function formatLongDate(d) {
+            return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+        }
+
+        function monthShort(iso) {
+            if (!iso) return '--';
+            return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][new Date(iso + 'T00:00:00').getMonth()];
+        }
+
+        function dayNumber(iso) {
+            return iso ? new Date(iso + 'T00:00:00').getDate() : '--';
+        }
+
+        function exportJournal() {
+            try {
+                const blob = new Blob([DataStore.exportJSON()], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `scholarship-journal-${formatDate(new Date())}.json`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            } catch (err) {
+                console.error('Export failed:', err);
+            }
+        }
+
+        return h('div', { className: 'home calendar-view' }, [
+            h('header', { className: 'journal-header' }, [
+                h('a', { className: 'journal-brand', href: '#/' }, [
+                    h('img', { src: ASSETS.logo, alt: '', className: 'journal-logo' }),
+                    h('h1', { className: 'journal-wordmark' }, 'My Scholarship Journal')
+                ]),
+                h('nav', { className: 'journal-nav', 'aria-label': 'Main' }, [
+                    h('a', { href: '#/', className: 'nav-link is-active' }, 'Journal'),
+                    h('a', { href: '#/list', className: 'nav-link' }, 'Opportunities'),
+                    h('a', { href: '#/universities', className: 'nav-link' }, 'Universities'),
+                    h('a', { href: 'atlas-3.html', className: 'nav-link' }, 'Atlas'),
+                    h('a', { href: 'admin.html', className: 'nav-link' }, 'Admin')
+                ])
+            ]),
+
+            h('div', { className: 'dash-head' }, [
+                h('div', { className: 'dash-head-main' }, [
+                    h('p', { className: 'dash-date' }, formatLongDate(today))
+                ]),
+                h('div', { className: 'dash-ledger' }, [
+                    h('p', { className: 'ledger-line' }, ledger.map(([value, label], i) => [
+                        i > 0 && h('span', { key: 'dot' + i, className: 'ledger-dot', 'aria-hidden': 'true' }, '·'),
+                        h('span', { key: label, className: 'ledger-item' }, [
+                            h('strong', {}, String(value)),
+                            ' ' + label
+                        ])
+                    ])),
+                    h('p', { className: 'ledger-sub' },
+                        `${countries} countries · ${fullRides} full rides` +
+                        (nextOpp ? ` · next ${formatHumanDate(new Date(nextOpp.deadline))}` : ''))
+                ])
+            ]),
+
+            h('div', { className: 'dash-actions' }, [
+                h('button', { className: 'btn btn-primary', onClick: () => handleAdd(todayStr) }, 'Add opportunity'),
+                h('a', { href: '#/list', className: 'btn btn-secondary' }, 'Browse opportunities'),
+                h('button', { className: 'btn btn-secondary', onClick: exportJournal }, 'Export journal')
+            ]),
+
+            h('div', { className: 'dash-board' }, [
+                h('section', { className: 'dash-panel panel-month' }, [
+                    h('div', { className: 'month-head' }, [
+                        h('div', { className: 'month-head-main' }, [
+                            h('h2', { className: 'month-title' }, monthLabel),
+                            h('p', { className: 'month-meta' }, monthDeadlines === 0
+                                ? 'No deadlines this month'
+                                : monthDeadlines === 1 ? '1 deadline this month' : `${monthDeadlines} deadlines this month`)
+                        ]),
+                        h('div', { className: 'month-switcher' }, [
+                            h('button', { className: 'btn btn-ghost btn-sm', 'aria-label': 'Previous month', onClick: prevMonth }, '‹'),
+                            h('button', { className: 'btn btn-ghost btn-sm', 'aria-label': 'Next month', onClick: nextMonth }, '›'),
+                            h('button', { className: 'btn btn-ghost btn-sm', onClick: thisMonth }, 'Today')
+                        ])
+                    ]),
+                    h('div', { className: 'month-weekdays', 'aria-hidden': 'true' },
+                        ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(n => h('span', { key: n }, n))),
+                    h('div', { className: 'month-grid' }, monthDays.map((d, i) => {
+                        const dateStr = formatDate(d);
+                        const inMonth = d.getMonth() === monthCursor.getMonth();
+                        const isToday = dateStr === todayStr;
+                        const dayOpps = byDay[dateStr] || [];
+                        const expanded = expandedDay === dateStr;
+                        const shown = expanded ? dayOpps : dayOpps.slice(0, 2);
+                        const hidden = dayOpps.length - shown.length;
+                        return h('div', {
+                            key: i,
+                            className: `month-day${inMonth ? '' : ' is-outside'}${isToday ? ' is-today' : ''}${dayOpps.length ? ' has-notes' : ''}${expanded ? ' is-expanded' : ''}`,
+                            role: 'button',
+                            tabIndex: 0,
+                            'aria-label': `${formatLongDate(d)}, ${dayOpps.length} deadline${dayOpps.length === 1 ? '' : 's'}. Open to add one.`,
+                            onClick: () => handleAdd(dateStr),
+                            onKeyDown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleAdd(dateStr); } }
+                        }, [
+                            h('span', { className: 'month-day-number' }, d.getDate()),
+                            ...(inMonth ? shown.map(opp => h('span', {
+                                key: opp.id,
+                                className: 'month-chip',
+                                role: 'button',
+                                tabIndex: 0,
+                                onClick: e => { e.stopPropagation(); handleEdit(opp); },
+                                onKeyDown: e => {
+                                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); handleEdit(opp); }
+                                }
+                            }, opp.title)) : []),
+                            hidden > 0 && h('span', {
+                                className: 'month-more',
+                                role: 'button',
+                                tabIndex: 0,
+                                onClick: e => { e.stopPropagation(); setExpandedDay(dateStr); },
+                                onKeyDown: e => {
+                                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); setExpandedDay(dateStr); }
+                                }
+                            }, `+${hidden}`)
+                        ]);
+                    }))
+                ]),
+
+                h('section', { className: 'dash-panel panel-upcoming' }, [
+                    h('div', { className: 'panel-head' }, [
+                        h('h2', {}, 'Coming up'),
+                        h('a', { href: '#/list', className: 'panel-link' }, `All ${opps.length}`)
+                    ]),
+                    upcoming.length
+                        ? h('ol', { className: 'deadline-list' }, upcoming.slice(0, 6).map(opp => {
+                            const inDays = daysBetween(today, opp.deadline);
+                            return h('li', {
+                                key: opp.id,
+                                className: 'deadline-row',
+                                role: 'button',
+                                tabIndex: 0,
+                                onClick: () => handleEdit(opp),
+                                onKeyDown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleEdit(opp); } }
+                            }, [
+                                h('span', { className: 'deadline-date', 'aria-hidden': 'true' }, [
+                                    h('span', { className: 'deadline-month' }, monthShort(opp.deadline)),
+                                    h('span', { className: 'deadline-day' }, dayNumber(opp.deadline))
+                                ]),
+                                h('span', { className: 'deadline-main' }, [
+                                    h('span', { className: 'deadline-title' }, opp.title),
+                                    h('span', { className: 'deadline-meta' }, [opp.provider, opp.country].filter(Boolean).join(' · '))
+                                ]),
+                                h('span', { className: `deadline-when ${inDays > 30 ? 'is-far' : ''}` }, daysUntilText(opp.deadline))
+                            ]);
+                        }))
+                        : h('p', { className: 'panel-empty' }, 'No deadline on the horizon. Add one when you find it.')
+                ]),
+
+                h('section', { className: 'dash-panel compass-card' }, [
+                    h('img', { src: ASSETS.owlMascot, alt: '', className: 'compass-avatar' }),
+                    h('div', { className: 'compass-body' }, [
+                        h('h2', { className: 'compass-title' }, 'Compass'),
+                        h('p', { className: 'compass-note' }, nextOpp
+                            ? `Next deadline ${formatHumanDate(new Date(nextOpp.deadline))} · ${daysUntilText(nextOpp.deadline)}.`
+                            : 'No deadline on the horizon. A good week to research.')
+                    ])
+                ])
+            ]),
+
+            h('footer', { className: 'journal-footer' }, [
+                h('img', { src: ASSETS.owlMascot, alt: '', className: 'footer-mascot' }),
+                h('p', { className: 'footer-note' }, 'Compass keeps the count. Everything stays on this device.'),
+                h('span', { className: 'footer-meta' }, `${opps.length} opportunities · ${new Set(opps.map(o => o.country).filter(Boolean)).size} countries`)
+            ]),
+
+            selectedOpp && h('div', { className: 'opportunity-detail' }, [
+                h('div', { className: 'detail-header' }, [
+                    h('h2', {}, selectedOpp.title),
+                    h('div', { className: 'detail-actions' }, [
+                        h('button', { className: 'btn btn-ghost', onClick: handleCancel }, 'Back'),
+                        h('button', { className: 'btn btn-danger', onClick: () => handleDelete(selectedOpp.id) }, 'Delete')
+                    ])
+                ]),
+                h('div', { className: 'detail-meta' }, [
+                    h('div', { className: 'meta-item' }, [
+                        h('span', { className: 'meta-label' }, 'Provider'),
+                        h('span', { className: 'meta-value' }, selectedOpp.provider)
+                    ]),
+                    h('div', { className: 'meta-item' }, [
+                        h('span', { className: 'meta-label' }, 'Country'),
+                        h('span', { className: 'meta-value' }, selectedOpp.country)
+                    ]),
+                    h('div', { className: 'meta-item' }, [
+                        h('span', { className: 'meta-label' }, 'Deadline'),
+                        h('span', { className: 'meta-value' }, selectedOpp.deadlineHuman || selectedOpp.deadline)
+                    ]),
+                    h('div', { className: 'meta-item' }, [
+                        h('span', { className: 'meta-label' }, 'Funding'),
+                        h('span', { className: 'meta-value' }, `${selectedOpp.fundingPercent}% ${selectedOpp.fundingType}`)
+                    ]),
+                    selectedOpp.url && h('div', { className: 'meta-item' }, [
+                        h('span', { className: 'meta-label' }, 'Official Page'),
+                        h('a', { className: 'meta-value', href: selectedOpp.url, target: '_blank' }, 'Open')
+                    ])
+                ]),
+                selectedOpp.summary && h('div', { className: 'detail-section' }, [
+                    h('h3', {}, 'Summary'),
+                    h('p', {}, selectedOpp.summary)
+                ]),
+                h('div', { className: 'detail-section' }, [
+                    h('h3', {}, 'My Notes'),
+                    h('textarea', {
+                        className: 'notes-textarea',
+                        value: formValues.notes || selectedOpp.notes || '',
+                        onChange: e => setFormValues(v => ({ ...v, notes: e.target.value })),
+                        rows: 6,
+                        placeholder: 'What do I think about this opportunity?'
+                    })
+                ]),
+                h('div', { className: 'detail-actions-bottom' }, [
+                    h('button', { className: 'btn btn-ghost', onClick: handleCancel }, 'Cancel'),
+                    h('button', { className: 'btn btn-primary', onClick: handleSave }, 'Save Notes')
+                ])
+            ]),
+
+            formMode && !selectedOpp && h('div', { className: 'opportunity-form' }, [
+                h('h2', {}, formMode === 'add' ? 'New Opportunity' : 'Edit Opportunity'),
+                h('div', { className: 'form-grid' }, [
+                    h('div', { className: 'form-item' }, [
+                        h('label', {}, 'Title *'),
+                        h('input', {
+                            className: 'form-input',
+                            value: formValues.title,
+                            onChange: e => setFormValues(v => ({ ...v, title: e.target.value })),
+                            placeholder: 'Scholarship name'
+                        })
+                    ]),
+                    h('div', { className: 'form-item' }, [
+                        h('label', {}, 'Provider *'),
+                        h('input', {
+                            className: 'form-input',
+                            value: formValues.provider,
+                            onChange: e => setFormValues(v => ({ ...v, provider: e.target.value })),
+                            placeholder: 'University / Organization'
+                        })
+                    ]),
+                    h('div', { className: 'form-item' }, [
+                        h('label', {}, 'Country'),
+                        h('input', {
+                            className: 'form-input',
+                            value: formValues.country,
+                            onChange: e => setFormValues(v => ({ ...v, country: e.target.value })),
+                            placeholder: 'Country'
+                        })
+                    ]),
+                    h('div', { className: 'form-item' }, [
+                        h('label', {}, 'Deadline'),
+                        h('input', {
+                            className: 'form-input',
+                            type: 'date',
+                            value: formValues.deadline,
+                            onChange: e => {
+                                const val = e.target.value;
+                                setFormValues(v => ({ ...v, deadline: val, deadlineHuman: formatHumanDate(new Date(val)) }));
+                            }
+                        })
+                    ]),
+                    h('div', { className: 'form-item' }, [
+                        h('label', {}, 'Funding %'),
+                        h('input', {
+                            className: 'form-input',
+                            type: 'number',
+                            min: 0,
+                            max: 100,
+                            value: formValues.fundingPercent,
+                            onChange: e => setFormValues(v => ({ ...v, fundingPercent: parseInt(e.target.value, 10) || 0 }))
+                        })
+                    ]),
+                    h('div', { className: 'form-item full' }, [
+                        h('label', {}, 'Summary'),
+                        h('textarea', {
+                            className: 'form-input',
+                            value: formValues.summary,
+                            onChange: e => setFormValues(v => ({ ...v, summary: e.target.value })),
+                            rows: 3,
+                            placeholder: 'One-paragraph summary'
+                        })
+                    ]),
+                    h('div', { className: 'form-item full' }, [
+                        h('label', {}, 'My Notes'),
+                        h('textarea', {
+                            className: 'form-input',
+                            value: formValues.notes,
+                            onChange: e => setFormValues(v => ({ ...v, notes: e.target.value })),
+                            rows: 4,
+                            placeholder: 'What do I think about this one?'
+                        })
+                    ])
+                ]),
+                h('div', { className: 'form-actions' }, [
+                    h('button', { className: 'btn btn-ghost', onClick: handleCancel }, 'Cancel'),
+                    h('button', { className: 'btn btn-primary', onClick: handleSave }, 'Save')
+                ])
+            ])
+        ]);
+
+        function formatHumanDate(d) {
+            const name = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()];
+            return `${name} ${d.getDate()}, ${d.getFullYear()}`;
+        }
+
+        function daysUntilText(deadline) {
+            if (!deadline) return '';
+            const d = new Date(deadline);
+            const now = new Date();
+            now.setHours(0, 0, 0, 0);
+            d.setHours(0, 0, 0, 0);
+            const diff = Math.round((d - now) / (1000 * 60 * 60 * 24));
+            if (diff === 0) return 'Today';
+            if (diff === 1) return 'Tomorrow';
+            if (diff < 0) return `${Math.abs(diff)} days ago`;
+            return `in ${diff} days`;
+        }
+
+    }
+
+    function ListPage() {
+        const [opps, setOpps] = React.useState([]);
+        const [filtered, setFiltered] = React.useState([]);
+        const oppsRef = React.useRef([]);
+
+        React.useEffect(() => {
+            const unsub = DataStore.onChange(data => {
+                const all = data?.opportunities || [];
+                oppsRef.current = all;
+                setOpps(all);
+                setFiltered(Filters.apply(all));
+            });
+            // Re-apply filters against the latest data (never a stale closure).
+            const unsubFilters = Filters.onChange(() => setFiltered(Filters.apply(oppsRef.current)));
+            DataStore.init();
+            return () => { unsub(); unsubFilters && unsubFilters(); };
+        }, []);
+
+        const comps = isReact && antd ? {
+            Button: antd.Button,
+            Select: antd.Select,
+            Input: antd.Input,
+            DatePicker: antd.DatePicker,
+            Slider: antd.Slider,
+            Collapse: antd.Collapse,
+            Tag: antd.Tag,
+            Form: antd.Form
+        } : {
+            Button: ({ children, onClick, type='primary', ...props }) => h('button', { className: `btn btn-${type}`, onClick, ...props }, children),
+            Select: ({ value, onChange, options, placeholder, style }) => h('select', { value: value||'', onChange: e=>onChange(e.target.value), style: {width:'100%',padding:'8px 12px',borderRadius:'4px',border:'1px solid #d9d9d9',...style} }, [h('option',{value:''},placeholder),...(options||[]).map(o=>h('option',{key:o.value,value:o.value},o.label))]),
+            Input: ({ value, onChange, placeholder, style }) => h('input', { value: value||'', onChange: e=>onChange(e.target.value), placeholder, style: {width:'100%',padding:'8px 12px',borderRadius:'4px',border:'1px solid #d9d9d9',...style} }),
+            DatePicker: ({ value, onChange, placeholder, style }) => h('input', { type:'date', value: value||'', onChange: e=>onChange(e.target.value), placeholder, style: {width:'100%',padding:'8px 12px',borderRadius:'4px',border:'1px solid #d9d9d9',...style} }),
+            Slider: ({ value, onChange, min=0, max=100, marks }) => h('div',{className:'slider-container'},[h('input',{type:'range',min,max,step:1,value,onChange:e=>onChange(parseInt(e.target.value)),style:{width:'100%'}}),h('div',{style:{display:'flex',justifyContent:'space-between',fontSize:'12px',color:'#999'}},Object.entries(marks||{}).map(([k,v])=>h('span',{key:k},v)))]),
+            Collapse: ({ items, activeKey, onChange }) => h('div',{},[h('div',{style:{display:'flex',gap:'8px',marginBottom:'16px'}},Object.keys(items).map(k=>h('button',{key:k,onClick:()=>onChange?.(k===activeKey?[]:[k]),style:{padding:'8px 16px',border:'1px solid #d9d9d9',borderRadius:'4px',background:activeKey?.includes(k)?'var(--primary-color)':'#fff',color:activeKey?.includes(k)?'#fff':'#333',cursor:'pointer'}},k))),activeKey?.length&&items[activeKey[0]]]),
+            Form: ({ children, layout='vertical', onFinish }) => h('form', { onSubmit: e => { e.preventDefault(); onFinish?.(new FormData(e.target)); } }, children)
+        };
+
+        const { Button, Select, Input, DatePicker, Slider, Collapse, Tag, Form } = comps;
+
+        const s = Filters.getState();
+        const countries = DataStore.getUniqueCountries();
+        const levels = DataStore.getUniqueLevels();
+        const tags = DataStore.getUniqueTags();
+
+        return h('div', { className: 'page list' }, [
+            h('div', { className: 'page-header' }, [
+                h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px' } }, [
+                    h('img', { src: ASSETS.logo, alt: '', style: { width: '32px', height: '32px' } }),
+                    h('h1', {}, 'Opportunities I\'m Tracking')
+                ]),
+                h('a', { href: 'admin.html', className: 'btn btn-ghost' }, 'Add Opportunity')
+            ]),
+
+            h('div', { className: 'section' }, [
+                h('h2', {}, 'Filters'),
+                h(Form, { onSubmit: e => e.preventDefault() }, [
+                    h('div', { className: 'filter-grid' }, [
+                        h('div', { className: 'filter-item' }, [
+                            h('label', { htmlFor: 'search' }, 'Search'),
+                            h(Input, { id: 'search', placeholder: 'Search...', value: s.search, onChange: e => Filters.setState({ search: e.target.value }) })
+                        ]),
+                        h('div', { className: 'filter-item' }, [
+                            h('label', { htmlFor: 'countries' }, 'Countries'),
+                            h(Select, { id: 'countries', mode: 'multiple', placeholder: 'All', value: s.countries, onChange: v => Filters.setState({ countries: v }), options: countries.map(c => ({ value: c, label: c })) })
+                        ]),
+                        h('div', { className: 'filter-item' }, [
+                            h('label', { htmlFor: 'levels' }, 'Level'),
+                            h(Select, { id: 'levels', mode: 'multiple', placeholder: 'All', value: s.levels, onChange: v => Filters.setState({ levels: v }), options: levels.map(l => ({ value: l, label: l })) })
+                        ]),
+                        h('div', { className: 'filter-item' }, [
+                            h('label', { htmlFor: 'fundingPercent' }, 'Funding %'),
+                            h(Slider, { id: 'fundingPercent', min: 0, max: 100, step: 25, value: s.fundingMin, onChange: v => Filters.setState({ fundingMin: v }), marks: {0:'0',25:'25',50:'50',75:'75',100:'100'} })
+                        ]),
+                        h('div', { className: 'filter-item' }, [
+                            h('label', { htmlFor: 'tags' }, 'Tags'),
+                            h(Select, { id: 'tags', mode: 'multiple', placeholder: 'All', value: s.tags, onChange: v => Filters.setState({ tags: v }), options: tags.map(t => ({ value: t, label: t })) })
+                        ])
+                    ])
+                ])
+            ]),
+
+            h('div', { className: 'section' }, [
+                h('h2', {}, `Results (${filtered.length} of ${opps.length})`),
+                filtered.length === 0 ? h('div', { className: 'empty-state empty-state-no-opportunities' }, [
+                    h('img', { className: 'empty-state-icon', src: ASSETS.emptyStates['no-opportunities'], alt: 'No results found' }),
+                    h('h3', { className: 'empty-state-title' }, 'No opportunities match your filters'),
+                    h('p', { className: 'empty-state-desc' }, 'Try adjusting your filters or search terms.'),
+                    h(Button, { type: 'text', onClick: Filters.reset }, 'Reset all filters')
+                ]) : h('div', { className: 'card-list' }, filtered.map(opp => h('article', { className: 'card-item', key: opp.id }, [
+                    h('h4', {}, opp.title),
+                    h('p', { className: 'card-provider' }, opp.provider),
+                    h('div', { className: 'card-meta' }, [
+                        h('span', { className: 'tag tag-country' }, opp.country),
+                        h('span', { className: `tag tag-status-${opp.applicationStatus || 'saved'}` }, (opp.applicationStatus || 'saved').replace(/-/g, ' '))
+                    ]),
+                    h('p', {}, opp.summary?.slice(0, 140) + '...'),
+                    h('a', { href: `#/detail/${opp.slug}`, className: 'btn-ghost' }, 'View Details')
+                ])))
+            ])
+        ]);
+    }
+
+    function UniversitiesPage() {
+        const [data, setData] = React.useState({});
+
+        React.useEffect(() => {
+            const unsub = DataStore.onChange(d => {
+                const ops = d?.opportunities || [];
+                const byUni = {};
+                ops.forEach(opp => {
+                    (opp.universities || [opp.provider]).forEach(uni => {
+                        if (!byUni[uni]) byUni[uni] = { name: uni, country: opp.country, count: 0, fullRides: 0, nextDeadline: null, opportunities: [] };
+                        byUni[uni].count++;
+                        if (opp.fundingPercent >= 100) byUni[uni].fullRides++;
+                        if (opp.deadline && opp.deadlineStatus !== 'past') {
+                            if (!byUni[uni].nextDeadline || opp.deadline < byUni[uni].nextDeadline) {
+                                byUni[uni].nextDeadline = opp.deadline;
+                            }
+                        }
+                        byUni[uni].opportunities.push(opp);
+                    });
+                });
+                setData(byUni);
+            });
+            DataStore.init();
+            return unsub;
+        }, []);
+
+        return h('div', { className: 'page universities' }, [
+            h('div', { className: 'page-header' }, [
+                h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px' } }, [
+                    h('img', { src: ASSETS.logo, alt: '', style: { width: '32px', height: '32px' } }),
+                    h('h1', {}, 'Universities & Organizations')
+                ]),
+                h('a', { href: '#/list', className: 'btn btn-ghost' }, 'Back to My Research')
+            ]),
+
+            h('div', { className: 'section' }, [
+                h('h2', {}, `${Object.keys(data).length} Institutions`),
+                h('div', { className: 'university-list' }, Object.values(data).sort((a,b) => b.fullRides - a.fullRides || b.count - a.count).map(uni => h('article', { className: 'card-item', key: uni.name }, [
+                    h('h4', {}, uni.name),
+                    h('p', { className: 'card-provider' }, uni.country),
+                    h('div', { className: 'card-meta' }, [
+                        h('span', { className: 'tag tag-country' }, uni.country),
+                        h('span', { className: 'tag tag-funding' }, `${uni.fullRides} full rides`)
+                    ]),
+                    h('p', {}, `${uni.count} opportunity${uni.count !== 1 ? 's' : ''} tracked`),
+                    h('a', { href: `#/list?universities=${encodeURIComponent(uni.name)}`, className: 'btn-ghost' }, 'View Opportunities')
+                ])))
+                ])
+            ]);
+    }
+
+    function DetailPage({ params }) {
+        const [opp, setOpp] = React.useState(null);
+        const slug = params?.slug;
+
+        React.useEffect(() => {
+            const found = DataStore.getBySlug(slug);
+            setOpp(found);
+            if (!found) {
+                const unsub = DataStore.onChange(d => {
+                    const found = d?.opportunities?.find(o => o.slug === slug);
+                    if (found) setOpp(found);
+                });
+                return unsub;
+            }
+        }, [slug]);
+
+        if (!opp) {
+            return h('div', { className: 'page detail', style: { textAlign: 'center', padding: '80px 24px' } }, [
+                h('img', { src: ASSETS.owlMascot, alt: 'Loading', style: { width: '80px', height: '80px', marginBottom: '16px', opacity: 0.5 } }),
+                h('h1', {}, 'Loading opportunity...')
+            ]);
+        }
+
+        const jumpTo = id => () => {
+            const el = document.getElementById(id);
+            if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+
+        return h('div', { className: 'page detail' }, [
+            h('div', { className: 'detail-header' }, [
+                h('div', { className: 'detail-heading' }, [
+                    h('a', { href: '#/list', className: 'detail-back' }, '‹ Opportunities'),
+                    h('h1', {}, opp.title),
+                    h('p', { className: 'detail-provider' }, opp.provider),
+                    h('div', { className: 'detail-badges' }, [
+                        h('span', { className: `tag tag-status-${opp.fundingPercent >= 100 ? 'full-ride' : 'partial'}` }, `${opp.fundingPercent}% ${opp.fundingType}`),
+                        h('span', { className: `tag tag-status-${opp.deadlineStatus}` }, UI.statusLabel(opp.deadlineStatus)),
+                        h('span', { className: 'tag tag-country' }, opp.country)
+                    ])
+                ]),
+                h('a', { href: opp.url, target: '_blank', className: 'btn btn-primary' }, 'Open Official Page')
+            ]),
+
+            h('div', { className: 'tabs-wrap' }, [
+                h('button', { className: 'tab-btn active', onClick: jumpTo('detail-notes') }, 'My Notes'),
+                h('button', { className: 'tab-btn', onClick: jumpTo('detail-requirements') }, 'Requirements'),
+                h('button', { className: 'tab-btn', onClick: jumpTo('detail-tasks') }, 'Tasks'),
+                h('button', { className: 'tab-btn', onClick: jumpTo('detail-history') }, 'History')
+            ]),
+
+            h('div', { className: 'section', id: 'detail-notes' }, [
+                h('h2', {}, 'My Notes'),
+                h('textarea', { className: 'detail-textarea', defaultValue: opp.notes || '', rows: 6, placeholder: 'What do I think about this opportunity?', onBlur: e => DataStore.update(opp.id, { notes: e.target.value }) })
+            ]),
+
+            h('div', { className: 'section', id: 'detail-requirements' }, [
+                h('h2', {}, 'Requirements'),
+                h('p', { className: 'card-provider' }, opp.eligibility || 'Not specified.')
+            ]),
+
+            h('div', { className: 'section', id: 'detail-tasks' }, [
+                h('h2', {}, 'Tasks'),
+                h('ul', { className: 'task-list' }, (opp.tasks || []).map((task, i) => h('li', { key: i, style: { display: 'flex', alignItems: 'center', gap: 'var(--space-2)' } }, [
+                    h('input', { type: 'checkbox', checked: task.done, onChange: e => { const updated = [...opp.tasks]; updated[i] = {...updated[i], done: e.target.checked}; DataStore.update(opp.id, { tasks: updated }); } }),
+                    h('span', { style: { textDecoration: task.done ? 'line-through' : 'none', flex: 1 } }, task.text),
+                    task.dueDate && h('span', { className: 'task-due' }, `Due: ${UI.formatDaysUntil(task.dueDate)}`)
+                ])))
+            ]),
+
+            h('div', { className: 'section', id: 'detail-history' }, [
+                h('h2', {}, 'History'),
+                h('div', { className: 'history-list' }, [
+                    h('div', { className: 'history-item' }, [
+                        h('span', { className: 'history-label' }, 'Created'),
+                        h('span', { className: 'history-value' }, opp.createdAt)
+                    ]),
+                    h('div', { className: 'history-item' }, [
+                        h('span', { className: 'history-label' }, 'Last Updated'),
+                        h('span', { className: 'history-value' }, opp.updatedAt)
+                    ]),
+                    h('div', { className: 'history-item' }, [
+                        h('span', { className: 'history-label' }, 'Verified'),
+                        h('span', { className: 'history-value' }, opp.verifiedAt)
+                    ])
+                ])
+            ])
+        ]);
+    }
+
+    function init() {
+        Router.addRoute('/', () => h(DashboardView));
+        // Component routes must be rendered as elements, not called as plain
+        // functions - calling them directly breaks React hooks.
+        Router.addRoute('/list', () => h(ListPage));
+        Router.addRoute('/universities', () => h(UniversitiesPage));
+        Router.addRoute('/detail/:slug', ctx => h(DetailPage, { params: ctx.params }));
+        Router.addRoute('*', () => h(DashboardView));
+        Router.start();
+        DataStore.init();
+    }
+
+    return { init };
+})();
+
+window.App = App;
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => App.init());
+} else {
+    App.init();
+}

@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Scholarship Opportunities Database",
+  "type": "object",
+  "required": ["version", "lastUpdated", "opportunities"],
+  "properties": {
+    "version": { "type": "string" },
+    "lastUpdated": { "type": "string", "format": "date-time" },
+    "opportunities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "slug", "provider", "title", "country", "level", "fundingPercent", "deadline", "url"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "provider": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "country": { "type": "string", "minLength": 1 },
+          "level": { "type": "string", "enum": ["master", "phd", "any"] },
+          "fundingPercent": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "fundingType": { "type": "string", "enum": ["full", "partial", "tuition-only", "stipend-only", "other"] },
+          "coverage": { "type": "string" },
+          "deadline": { "type": ["string", "null"], "format": "date" },
+          "deadlineHuman": { "type": "string" },
+          "deadlineStatus": { "type": "string", "enum": ["future", "cycle_between_dates", "past", "rolling", "tbd"] },
+          "url": { "type": "string" },
+          "summary": { "type": "string" },
+          "eligibility": { "type": "string" },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "universities": { "type": "array", "items": { "type": "string" } },
+          "fields": { "type": "array", "items": { "type": "string" } },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "failureMode": { "type": ["string", "null"], "enum": ["bot_wall_403", "date_not_on_page", "wrong_country", "page_silent", "page_changed", "cycle_between_dates", null] },
+          "source": { "type": "string" },
+          "verifiedAt": { "type": "string", "format": "date" },
+          "notes": { "type": "string" },
+          "personalNotes": { "type": "string" },
+          "applicationStatus": { "type": "string", "enum": ["saved", "interested", "applying", "interview", "offer", "rejected", "not-applying"] },
+          "priority": { "type": "string", "enum": ["high", "medium", "low"] },
+          "interestLevel": { "type": "string", "enum": ["high", "medium", "low"] },
+          "appliedAt": { "type": ["string", "null"], "format": "date-time" },
+          "interviewDate": { "type": ["string", "null"], "format": "date" },
+          "offerDate": { "type": ["string", "null"], "format": "date" },
+          "rejectedAt": { "type": ["string", "null"], "format": "date-time" },
+          "documentLinks": { "type": "array", "items": { "type": "string" } },
+          "reminderDate": { "type": ["string", "null"], "format": "date" },
+          "mood": { "type": "string", "enum": ["neutral", "excited", "anxious", "hopeful", "discouraged"] },
+          "documents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": { "type": "string" },
+                "path": { "type": "string" },
+                "type": { "type": "string" },
+                "uploadedAt": { "type": "string", "format": "date-time" }
+              },
+              "required": ["name", "path"]
+            }
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "text": { "type": "string" },
+                "done": { "type": "boolean" },
+                "dueDate": { "type": ["string", "null"], "format": "date" },
+                "createdAt": { "type": "string", "format": "date-time" }
+              },
+              "required": ["id", "text", "done"]
+            }
+          },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  }
+}

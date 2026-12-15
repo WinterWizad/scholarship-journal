@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atlas of opportunities - My Scholarship Journal</title>
+  <meta name="description" content="One combined mind map of scholarship sources, recorded opportunities, countries and funding.">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logo_icon_compass_20261031_1842.png">
+  <style>
+    :root {
+      --bg: #fdfbf7;
+      --card: #ffffff;
+      --border: #d9d9d9;
+      --text: #3a3a3a;
+      --muted: #6a7078;
+      --faint: #a0a7ae;
+      --teal: #0f766e;
+      --teal-dark: #0b4742;
+      --teal-light: #f0fdfa;
+      --gold: #c9a22b;
+      --ink: #1f302e;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: Inter, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    a { color: var(--teal); }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    /* ---------------------------------------------------------------- chrome */
+    .topbar {
+      flex: 0 0 auto;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .wordmark {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .crumbs { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+    .statline {
+      margin: 0 0 0 auto;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .statline b { color: var(--ink); font-weight: 600; }
+
+    main.page {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      padding: 10px 14px;
+    }
+    .canvas-card {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    /* --------------------------------------------------------------- toolbar */
+    .toolbar {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+    .swatch { width: 16px; height: 9px; border-radius: 5px; display: inline-block; }
+    .legend .dotk { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    /* ------------------------------------------------------------ filter bar */
+    .filterbar {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 16px;
+      padding: 6px 12px;
+      border-bottom: 1px solid var(--border);
+      background: #fcfaf5;
+    }
+    .filter-group { display: inline-flex; align-items: center; gap: 4px; }
+    .filter-label { font: 600 11px Inter, sans-serif; color: var(--faint); margin-right: 2px; }
+    .chip {
+      font: 500 11.5px Inter, sans-serif;
+      color: var(--muted);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 9px;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--teal); color: var(--teal); }
+    .chip.is-on { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .chip:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+    .filter-summary { margin: 0 0 0 auto; font-size: 11.5px; color: var(--muted); }
+    .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .search { position: relative; display: inline-flex; align-items: center; }
+    .search input {
+      width: 230px;
+      height: 30px;
+      padding: 0 30px 0 10px;
+      font: 400 12.5px Inter, sans-serif;
+      color: var(--text);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      outline: none;
+    }
+    .search input:focus { border-color: var(--teal); }
+    .search input::placeholder { color: var(--faint); }
+    .search kbd {
+      position: absolute; right: 8px;
+      font: 600 11px Inter, sans-serif;
+      color: var(--faint);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0 5px;
+      line-height: 16px;
+      pointer-events: none;
+    }
+    .match-count { font-size: 11.5px; color: var(--muted); min-width: 54px; }
+    .controls { display: flex; gap: 6px; }
+    .controls button {
+      font: 600 12px Inter, sans-serif;
+      color: var(--teal);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+    .controls button:hover { border-color: var(--teal); background: var(--teal-light); }
+    .controls button:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+
+    /* ----------------------------------------------------------------- stage */
+    .stage { position: relative; flex: 1 1 auto; min-height: 0; }
+    .canvas-wrap {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      background:
+        radial-gradient(circle at 1px 1px, rgba(15, 118, 110, 0.09) 1px, transparent 0) 0 0 / 24px 24px,
+        #fff;
+    }
+    .canvas-wrap.dragging { cursor: grabbing; }
+    svg#atlas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; user-select: none; }
+    .node { cursor: pointer; }
+    .node text { pointer-events: none; font-family: Inter, sans-serif; }
+    .node .pill { transition: stroke .12s ease, stroke-width .12s ease; }
+    .node:focus { outline: none; }
+    .node:focus-visible .pill { stroke: var(--teal-dark); stroke-width: 2.5; }
+    .node.leaf:hover .pill { stroke: var(--c); }
+    .node:not(.leaf):hover .pill { stroke: rgba(0, 0, 0, 0.28); }
+    .node.selected .pill { stroke: var(--ink); stroke-width: 2.5; }
+    .node.match .pill { stroke: var(--gold); stroke-width: 2.5; }
+    .node.dim { opacity: .26; }
+    .node.enter { animation: nodeIn .26s ease-out both; }
+    @keyframes nodeIn { from { opacity: 0; } to { opacity: 1; } }
+    .link { transition: opacity .12s ease; }
+    svg#atlas.hovering .node:not(.hot) { opacity: .22; }
+    svg#atlas.hovering .link:not(.hot) { opacity: .08; }
+    /* Relation spotlight: selecting a record lights the path to its
+       counterparts in other branches and quiets the rest of the map. */
+    .node.spot-dim { opacity: .3; }
+    .node.spot:not(.selected) .pill { stroke: var(--gold); stroke-width: 2; }
+    .link.spot { stroke-width: 2.2; stroke-opacity: .9; }
+    .link.spot-dim { opacity: .1; }
+
+    .hint {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100% - 24px);
+      padding: 7px 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      pointer-events: none;
+      transition: opacity .3s ease;
+    }
+    .hint.gone { opacity: 0; }
+
+    .tooltip {
+      position: absolute;
+      z-index: 5;
+      display: none;
+      min-width: 190px;
+      max-width: 320px;
+      padding: 9px 11px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      pointer-events: none;
+    }
+    .tooltip .tt-title { font-weight: 700; font-size: 12.5px; color: var(--ink); margin-bottom: 5px; line-height: 1.3; }
+    .tooltip .tt-row { display: flex; justify-content: space-between; gap: 14px; padding: 1.5px 0; color: var(--muted); }
+    .tooltip .tt-row b { color: var(--text); font-weight: 600; text-align: right; }
+    .tooltip .tt-hint { margin-top: 5px; color: var(--faint); font-size: 11px; }
+
+    /* ------------------------------------------------------------- inspector */
+    .inspector {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 6;
+      width: 360px;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border-left: 1px solid var(--border);
+      transform: translateX(100%);
+      transition: transform .24s ease;
+    }
+    .inspector.open { transform: translateX(0); }
+    .insp-head {
+      position: relative;
+      padding: 14px 40px 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .insp-crumb { font-size: 11px; color: var(--faint); line-height: 1.4; margin-bottom: 6px; }
+    .insp-head h2 { margin: 0 0 3px; font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+    .insp-kind { font-size: 11.5px; color: var(--muted); }
+    .insp-close {
+      position: absolute; top: 10px; right: 10px;
+      width: 26px; height: 26px;
+      font: 400 16px/1 Inter, sans-serif;
+      color: var(--muted);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .insp-close:hover { border-color: var(--teal); color: var(--teal); }
+    .insp-body { flex: 1 1 auto; overflow-y: auto; padding: 12px 16px; }
+    .meta { margin: 0; }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 14px;
+      padding: 5px 0;
+      border-bottom: 1px solid #f1ede4;
+      font-size: 12px;
+    }
+    .meta-row:last-child { border-bottom: 0; }
+    .meta-row dt { color: var(--muted); flex: 0 0 auto; max-width: 45%; }
+    .meta-row dd { margin: 0; color: var(--text); font-weight: 600; text-align: right; word-break: break-word; }
+    .insp-section { margin-top: 14px; }
+    .insp-section h3 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .item-list { display: flex; flex-direction: column; gap: 5px; }
+    .item-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      width: 100%;
+      padding: 7px 9px;
+      font: 500 12px Inter, sans-serif;
+      color: var(--text);
+      text-align: left;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .item-btn:hover { border-color: var(--teal); background: var(--teal-light); }
+    .item-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+    .item-btn .it-title { font-weight: 600; color: var(--ink); line-height: 1.35; }
+    .item-btn .it-meta { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+    .st-dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; background: var(--faint); }
+    .st-dot.future { background: var(--teal); }
+    .st-dot.tbd, .st-dot.cycle_between_dates, .st-dot.cty { background: var(--gold); }
+    .st-dot.past { background: #a04f2a; }
+    .st-dot.src { background: #334e68; }
+    .insp-note { margin-top: 10px; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+    .insp-note b { color: var(--ink); }
+    .ctx-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 10px;
+      padding: 7px 10px;
+      font: 600 12px Inter, sans-serif;
+      color: var(--teal-dark);
+      background: var(--teal-light);
+      border-radius: 7px;
+    }
+    .ctx-status .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+    .ctx-status .ctx-when { margin-left: auto; font-weight: 500; color: var(--muted); }
+    .ctx-status.pending { color: #8a6d16; background: #faf4e2; }
+    .ctx-status.past { color: #a04f2a; background: #fbeee9; }
+    .insp-prose { margin: 0; font-size: 12px; line-height: 1.55; color: var(--text); }
+    .insp-sub { margin: 12px 0 0; font-size: 11px; color: var(--faint); line-height: 1.5; }
+    .insp-actions {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+    }
+    .insp-actions .btn {
+      font: 600 12px Inter, sans-serif;
+      color: var(--teal);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 11px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .insp-actions .btn:hover { border-color: var(--teal); background: var(--teal-light); }
+    .insp-actions .btn.primary { color: #fff; background: var(--teal); border-color: var(--teal); }
+    .insp-actions .btn.primary:hover { background: #0d5e58; border-color: #0d5e58; }
+    .insp-empty { padding: 18px 2px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+    .insp-empty b { color: var(--ink); }
+
+    /* ------------------------------------------------------------------ foot */
+    .foot {
+      flex: 0 0 auto;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 18px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .foot .dot { color: var(--faint); }
+
+    @media (max-width: 900px) {
+      .statline { display: none; }
+    }
+    @media (max-width: 760px) {
+      .topbar { padding: 0 12px; }
+      main.page { padding: 8px; }
+      .search input { width: 160px; }
+      .filter-label { display: none; }
+      .filter-summary { margin-left: 0; width: 100%; }
+      .inspector {
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: auto;
+        max-height: 52%;
+        border-left: 0;
+        border-top: 1px solid var(--border);
+        transform: translateY(100%);
+      }
+      .inspector.open { transform: translateY(0); }
+      .foot { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .node.enter { animation: none; }
+      .inspector, .hint, .node .pill, .link { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="index.html">My Scholarship Journal</a>
+    <span class="crumbs">Atlas of opportunities</span>
+    <p class="statline" id="statline"></p>
+  </header>
+
+  <main class="page">
+    <h1 class="sr-only">Atlas of opportunities</h1>
+    <section class="canvas-card" aria-label="Combined mind map of scholarship data">
+      <div class="toolbar">
+        <div class="legend" id="legend"></div>
+        <div class="tools">
+          <label class="search">
+            <span class="sr-only">Search the atlas</span>
+            <input id="search" type="search" placeholder="Search sources, countries, funding&hellip;" autocomplete="off" spellcheck="false">
+            <kbd>/</kbd>
+          </label>
+          <span class="match-count" id="matchCount" aria-live="polite"></span>
+          <div class="controls">
+            <button type="button" data-act="fit">Fit</button>
+            <button type="button" data-act="expand">Unfold all</button>
+            <button type="button" data-act="collapse">Fold all</button>
+            <button type="button" data-act="zoom" data-dir="1" aria-label="Zoom in">+</button>
+            <button type="button" data-act="zoom" data-dir="-1" aria-label="Zoom out">&minus;</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="filterbar" id="filterbar" aria-label="Filter the atlas">
+        <div class="filter-group" role="group" aria-label="Deadline status">
+          <span class="filter-label">Status</span>
+          <button type="button" class="chip is-on" data-filter="status" data-value="open" aria-pressed="true">Still open</button>
+          <button type="button" class="chip" data-filter="status" data-value="all" aria-pressed="false">All</button>
+          <button type="button" class="chip" data-filter="status" data-value="past" aria-pressed="false">Past</button>
+        </div>
+        <div class="filter-group" role="group" aria-label="Funding level">
+          <span class="filter-label">Funding</span>
+          <button type="button" class="chip is-on" data-filter="funding" data-value="all" aria-pressed="true">Any</button>
+          <button type="button" class="chip" data-filter="funding" data-value="full" aria-pressed="false">Full</button>
+          <button type="button" class="chip" data-filter="funding" data-value="partial" aria-pressed="false">Partial</button>
+        </div>
+        <div class="filter-group" role="group" aria-label="Source eligibility">
+          <span class="filter-label">Sources</span>
+          <button type="button" class="chip is-on" data-filter="sources" data-value="nepal" aria-pressed="true">For Nepal</button>
+          <button type="button" class="chip" data-filter="sources" data-value="all" aria-pressed="false">All</button>
+        </div>
+        <p class="filter-summary" id="filterSummary" aria-live="polite"></p>
+      </div>
+
+      <div class="stage">
+        <div class="canvas-wrap" id="wrap">
+          <svg id="atlas" role="group" aria-labelledby="atlasTitle atlasDesc">
+            <title id="atlasTitle">Combined mind map of scholarship sources, opportunities, countries and funding</title>
+            <desc id="atlasDesc">A mind map with the root in the middle: Opportunities and Funding branch to the right, Sources and Countries to the left. Click a pill to unfold it; select a pill to read its details.</desc>
+            <defs id="defs"></defs>
+            <g id="viewport">
+              <g id="links"></g>
+              <g id="nodes"></g>
+            </g>
+          </svg>
+          <div id="tooltip" class="tooltip" aria-hidden="true"></div>
+          <div class="hint" id="hint">Drag or scroll to pan &middot; Ctrl + scroll to zoom &middot; click a pill to unfold, select it for details</div>
+        </div>
+        <aside class="inspector" id="inspector" aria-label="Inspector"></aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Atlas build r10</span>
+    <span class="dot">&middot;</span>
+    <span id="generated"></span>
+    <span class="dot">&middot;</span>
+    <a href="index.html">Back to the journal</a>
+  </footer>
+
+  <script src="assets/js/data-embedded.js"></script>
+  <script src="assets/js/sources-embedded.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    var oppPayload = window.__OPPORTUNITIES__ || {};
+    var srcPayload = window.__SOURCES__ || {};
+    var opportunities = oppPayload.opportunities || [];
+    var sources = srcPayload.sources || [];
+    var gaps = srcPayload.coverageGaps || [];
+
+    // ------------------------------------------------------------- palette
+    // Four branches, each a real tone of the journal's teal / navy / gold /
+    // clay family. Leaves stay paper-white with a branch-coloured spine.
+    var BRANCH = {
+      root: { grad: ["#115e59", "#0b4742"], text: "#ffffff", link: "#0f766e" },
+      opp:  { grad: ["#14b8a6", "#0f766e"], text: "#ffffff", link: "#0f766e", tint: "#ccfbf1", tintLine: "#99f6e4", ink: "#0b4742" },
+      src:  { grad: ["#475569", "#1e3a5f"], text: "#ffffff", link: "#334e68", tint: "#e2e8f0", tintLine: "#cbd5e1", ink: "#1e3a5f" },
+      cty:  { grad: ["#d9ae3b", "#b4831d"], text: "#3d2600", link: "#b4831d", tint: "#fdf4e3", tintLine: "#f2dfae", ink: "#7c3c00" },
+      fund: { grad: ["#c26a3f", "#a04f2a"], text: "#ffffff", link: "#a04f2a", tint: "#fbe9e2", tintLine: "#f3cdbd", ink: "#7c2d12" }
+    };
+    var BRANCH_LABELS = { opp: "Opportunities", src: "Sources", cty: "Countries", fund: "Funding" };
+
+    // ------------------------------------------------------------ helpers
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+    function trunc(s, n) {
+      s = String(s || "");
+      return s.length > n ? s.slice(0, n - 1) + "\u2026" : s;
+    }
+    // The sources registry was written by a shell that mangled em dashes into
+    // U+FFFD + "?". Repair for display instead of showing replacement glyphs.
+    function clean(s) {
+      return String(s == null ? "" : s).replace(/\uFFFD\?/g, "\u00b7").replace(/\uFFFD/g, "");
+    }
+
+    // Short, deterministic deadline label for pills: "Jan 11" reads faster on
+    // the map than the full sentence, which stays in the tooltip and panel.
+    var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    function dateOf(iso) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+      return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+    }
+    function shortDeadline(o) {
+      var d = dateOf(o && o.deadline);
+      if (!d) return o && o.deadlineStatus === "past" ? "closed" : "TBD";
+      return MONTHS[d.getMonth()] + " " + d.getDate();
+    }
+    function daysLeft(o) {
+      var d = dateOf(o && o.deadline);
+      if (!d) return null;
+      var now = new Date();
+      return Math.round((d - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+    }
+    var TONE = { open: "#0f766e", soon: "#b45309", past: "#a04f2a", pending: "#c9a22b", pendingText: "#8a6d16" };
+    var TAG_TONE = { "ending soon": TONE.soon, "last day": TONE.soon, "closed": TONE.past, "new": TONE.open };
+    // One status per opportunity, used for the pill dot and the tag: open,
+    // ending soon (45 days), last day, closed, or pending a date.
+    function deadlineTone(o) {
+      if (o.deadlineStatus === "past") return { key: "past", dot: TONE.past, tag: "closed" };
+      if (o.deadlineStatus === "future") {
+        var d = daysLeft(o);
+        if (d !== null && d <= 0) return { key: "soon", dot: TONE.soon, tag: "last day" };
+        if (d !== null && d <= 45) return { key: "soon", dot: TONE.soon, tag: "ending soon" };
+        return { key: "open", dot: TONE.open, tag: null };
+      }
+      return { key: "pending", dot: TONE.pending, tag: null };
+    }
+    function isNew(o) {
+      var d = dateOf(o && o.createdAt);
+      return !!d && (Date.now() - d.getTime()) <= 30 * 86400000;
+    }
+    function tagFor(o) {
+      var t = deadlineTone(o);
+      if (t.tag) return t.tag;
+      return isNew(o) ? "new" : null;
+    }
+    // The second line of an opportunity pill - country, deadline and how much
+    // it funds - is the trio a student actually weighs.
+    function oppSub(o) {
+      return trunc(clean(o.country), 16) + " \u00b7 " + shortDeadline(o) + " \u00b7 " + (o.fundingPercent || 0) + "%";
+    }
+    function oppFields(o) {
+      var tone = deadlineTone(o);
+      var tag = tagFor(o);
+      return { sub: oppSub(o), tag: tag, tagTone: TAG_TONE[tag] || tone.dot, tone: tone.dot, record: o, recordType: "opportunity" };
+    }
+
+    // ------------------------------------------------------ country rollup
+    var ALIASES = {
+      "usa": "United States", "us": "United States", "united states": "United States",
+      "united states of america": "United States", "uk": "United Kingdom",
+      "united kingdom": "United Kingdom", "england": "United Kingdom", "britain": "United Kingdom",
+      "international": "Global", "global": "Global", "worldwide": "Global",
+      "korea": "South Korea", "south korea": "South Korea", "holland": "Netherlands",
+      "turkiye": "T\u00fcrkiye", "t\u00fcrkiye": "T\u00fcrkiye"
+    };
+    function countriesOf(raw) {
+      var s = String(raw || "").trim();
+      if (!s) return [];
+      return s.split(/\s*\/\s*|\s*,\s*(?=[A-Z])/).map(function (part) {
+        var p = part.replace(/\s*\(.*?\)\s*/g, "").trim();
+        if (!p) return "";
+        var hit = ALIASES[p.toLowerCase()];
+        return hit || p;
+      }).filter(Boolean);
+    }
+
+    var countryMap = new Map();
+    function bump(name, kind, rec) {
+      if (name === "Global") return;
+      var e = countryMap.get(name) || { opps: 0, sources: 0, oppList: [], srcList: [] };
+      e[kind] += 1;
+      if (rec) (kind === "opps" ? e.oppList : e.srcList).push(rec);
+      countryMap.set(name, e);
+    }
+    opportunities.forEach(function (o) { countriesOf(o.country).forEach(function (c) { bump(c, "opps", o); }); });
+    sources.forEach(function (s) { countriesOf(s.country).forEach(function (c) { bump(c, "sources", s); }); });
+
+    // ------------------------------------------------------------- tree
+    var uid = 0;
+    var byId = new Map();
+    var allNodes = [];
+    function makeNode(kind, label, branch, extra) {
+      var n = {
+        id: "n" + (uid++),
+        kind: kind,
+        label: label,
+        sub: "",
+        branch: branch,
+        side: null,
+        children: [],
+        parent: null,
+        collapsed: false,
+        meta: [],
+        url: null
+      };
+      if (extra) Object.keys(extra).forEach(function (k) { n[k] = extra[k]; });
+      byId.set(n.id, n);
+      allNodes.push(n);
+      return n;
+    }
+    function addChild(parent, child) {
+      child.parent = parent;
+      parent.children.push(child);
+      return child;
+    }
+
+    var root = makeNode("root", "Scholarship 2028", "root", {
+      sub: opportunities.length + " opportunities \u00b7 " + sources.length + " sources"
+    });
+
+    // ---- Opportunities, grouped by what the deadline means right now
+    var oppBranch = addChild(root, makeNode("branch", "Opportunities", "opp", { sub: String(opportunities.length) }));
+    [
+      ["Open now", opportunities.filter(function (o) { return o.deadlineStatus === "future"; })],
+      ["Cycle pending", opportunities.filter(function (o) { return o.deadlineStatus === "cycle_between_dates" || o.deadlineStatus === "tbd"; })],
+      ["Past deadline", opportunities.filter(function (o) { return o.deadlineStatus === "past"; })]
+    ].forEach(function (pair) {
+      if (!pair[1].length) return;
+      var group = addChild(oppBranch, makeNode("group", pair[0], "opp"));
+      pair[1].slice().sort(function (a, b) {
+        return String(a.deadline || "9999").localeCompare(String(b.deadline || "9999"));
+      }).forEach(function (o) {
+        var f = oppFields(o);
+        f.url = o.url;
+        f.meta = [
+          ["Provider", clean(o.provider)],
+          ["Country", clean(o.country)],
+          ["Deadline", clean(o.deadlineHuman) || "See official site"],
+          ["Funding", (o.fundingPercent || 0) + "% (" + (o.fundingType || "n/a") + ")"],
+          ["Confidence", typeof o.confidence === "number" ? o.confidence.toFixed(2) : "n/a"],
+          ["Failure mode", o.failureMode || "none"]
+        ];
+        addChild(group, makeNode("leaf", clean(o.title), "opp", f));
+      });
+    });
+
+    // ---- Sources, grouped by registry status
+    var srcBranch = addChild(root, makeNode("branch", "Sources", "src", { sub: String(sources.length) }));
+    [
+      ["productive", "Confirmed"],
+      ["no_date_published", "No date published"],
+      ["bot_wall", "Bot wall"],
+      ["unverified", "Unverified"],
+      ["ineligible", "Not open to Nepal"],
+      ["pending", "Pending check"]
+    ].forEach(function (pair) {
+      var list = sources.filter(function (s) { return (s.status || "pending") === pair[0]; });
+      if (!list.length) return;
+      var group = addChild(srcBranch, makeNode("group", pair[1], "src"));
+      list.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); }).forEach(function (s) {
+        var nepal = s.nepal_eligible === true ? "Yes" : s.nepal_eligible === false ? "No" : "Unknown";
+        addChild(group, makeNode("leaf", clean(String(s.name).split(" \u00b7 ")[0]), "src", {
+          sub: trunc(clean(s.country), 20),
+          url: s.url,
+          record: s,
+          recordType: "source",
+          meta: [
+            ["Source", clean(s.name)],
+            ["Type", s.type || "n/a"],
+            ["Country", clean(s.country)],
+            ["Status", s.status],
+            ["Nepal eligible", nepal],
+            ["Next check", s.next_check || "n/a"],
+            ["Last result", clean(s.last_result) || "n/a"]
+          ]
+        }));
+      });
+    });
+    if (gaps.length) {
+      var gapGroup = addChild(srcBranch, makeNode("group", "Coverage gaps", "src"));
+      gaps.forEach(function (g) {
+        addChild(gapGroup, makeNode("leaf", clean(g.gap), "src", {
+          meta: [
+            ["Sources", clean(g.sources) || "n/a"],
+            ["Status", g.status || "n/a"],
+            ["Next action", clean(g.nextAction) || "n/a"]
+          ]
+        }));
+      });
+    }
+
+    // ---- Countries, rolled up from both records and registry
+    var ctyBranch = addChild(root, makeNode("branch", "Countries", "cty", { sub: String(countryMap.size) }));
+    Array.from(countryMap.entries())
+      .sort(function (a, b) { return (b[1].opps + b[1].sources) - (a[1].opps + a[1].sources); })
+      .forEach(function (entry) {
+        var name = entry[0], rec = entry[1];
+        // The useful country facts are "how many can I still apply to" and
+        // "what closes next" - not raw registry counts.
+        var openList = rec.oppList.filter(function (o) { return o.deadlineStatus === "future"; })
+          .sort(function (a, b) { return String(a.deadline || "9999").localeCompare(String(b.deadline || "9999")); });
+        addChild(ctyBranch, makeNode("leaf", name, "cty", {
+          sub: rec.opps + " opp \u00b7 " + rec.sources + " src",
+          record: name,
+          recordType: "country",
+          meta: [
+            ["Recorded opportunities", rec.opps],
+            ["Open now", openList.length],
+            ["Next deadline", openList.length ? (clean(openList[0].deadlineHuman) || shortDeadline(openList[0])) : "none open"],
+            ["Registry sources", rec.sources]
+          ]
+        }));
+      });
+
+    // ---- Funding
+    var fundBranch = addChild(root, makeNode("branch", "Funding", "fund", { sub: String(opportunities.length) }));
+    [
+      ["full", "Full funding"],
+      ["partial", "Partial"],
+      ["tuition-only", "Tuition only"]
+    ].forEach(function (pair) {
+      var list = opportunities.filter(function (o) { return o.fundingType === pair[0]; });
+      if (!list.length) return;
+      var group = addChild(fundBranch, makeNode("group", pair[1], "fund"));
+      list.forEach(function (o) {
+        var f = oppFields(o);
+        f.url = o.url;
+        f.meta = [
+          ["Provider", clean(o.provider)],
+          ["Deadline", clean(o.deadlineHuman) || "See official site"],
+          ["Funding", (o.fundingPercent || 0) + "%"]
+        ];
+        addChild(group, makeNode("leaf", clean(o.title), "fund", f));
+      });
+    });
+
+    // ---- Cross-branch index: the same record lives in several branches, so
+    // the inspector can walk from a country to its opportunities and back.
+    var countryNode = new Map();
+    var oppNode = new Map();
+    var srcNode = new Map();
+    allNodes.forEach(function (n) {
+      if (n.recordType === "country") {
+        if (!countryNode.has(n.record)) countryNode.set(n.record, n);
+      } else if (n.recordType === "opportunity") {
+        if (!oppNode.has(n.record.id)) oppNode.set(n.record.id, n);
+      } else if (n.recordType === "source") {
+        if (!srcNode.has(n.record.id)) srcNode.set(n.record.id, n);
+      }
+    });
+
+    // First beat: the four branches and their groups are enough to read the
+    // map; deeper records stay folded so the first view is calm and legible.
+    (function defaults(n, depth) {
+      n.collapsed = depth >= 2 && n.children.length > 0;
+      n.children.forEach(function (c) { defaults(c, depth + 1); });
+    })(root, 0);
+    ctyBranch.collapsed = true;
+
+    // Two-sided framing: action branches to the right of the root, reference
+    // branches to the left. The side never changes, so the map is stable.
+    oppBranch.frame = "R";
+    fundBranch.frame = "R";
+    srcBranch.frame = "L";
+    ctyBranch.frame = "L";
+
+    // ------------------------------------------------------------ layout
+    var COL_GAP = 64;
+    var ROW_GAP = 14;
+    var VGAP = 12;
+    var INDENT = 22;
+    var CHAR = 0.55; // average glyph width as a fraction of font size (Inter)
+    var vertical = false;
+
+    var contentW = 0;
+    var contentH = 0;
+
+    function measure(n) {
+      var k = n.kind;
+      n.twoLine = k === "leaf" && n.recordType === "opportunity";
+      var fs = k === "root" ? 17 : k === "branch" ? 15 : k === "group" ? 13.5 : n.twoLine ? 12.5 : 13;
+      var subFs = 11;
+      var h = k === "root" ? 66 : k === "branch" ? 44 : k === "group" ? 36 : n.twoLine ? 42 : 32;
+      var maxW = k === "root" ? 350 : k === "branch" ? 280 : k === "group" ? 280 : 320;
+      if (vertical) {
+        // Narrow screens: pills may use the width left of their indent.
+        maxW = Math.min(maxW, Math.max(150, rect().width - n.depth * INDENT - 24));
+      }
+      var lead = k === "root" ? 22 : 18;
+      var tail = 16;
+      n.fs = fs;
+      n.subFs = subFs;
+      n.h = h;
+
+      if (n.twoLine) {
+        // [dot] Title                          [ending soon]
+        //       country · Feb 1 · 75%
+        var tagW = n.tag ? n.tag.length * 9.5 * 0.6 + 14 : 0;
+        var lead2 = 24, tail2 = 12;
+        var avail2 = maxW - lead2 - tail2 - tagW - 8;
+        var maxChars2 = Math.max(8, Math.floor(avail2 / (fs * CHAR)));
+        n.disp = n.label.length > maxChars2 ? n.label.slice(0, maxChars2 - 1) + "\u2026" : n.label;
+        var metaW = n.sub.length * 10.5 * CHAR;
+        n.w = Math.min(maxW, Math.max(lead2 + n.disp.length * fs * CHAR + tagW + 8 + tail2, lead2 + metaW + tail2));
+        return;
+      }
+
+      var subW = n.sub ? n.sub.length * subFs * CHAR + 14 : 0;
+      var markerW = (k === "group" && kidsOf(n).length) ? 32 : 0;
+      var labelW = n.label.length * fs * CHAR;
+
+      if (k === "root") {
+        n.disp = n.label;
+        n.w = Math.min(maxW, lead + Math.max(labelW, n.sub.length * subFs * CHAR) + tail + 34);
+      } else {
+        var avail = maxW - lead - tail - subW - markerW;
+        var maxChars = Math.max(7, Math.floor(avail / (fs * CHAR)));
+        n.disp = n.label.length > maxChars ? n.label.slice(0, maxChars - 1) + "\u2026" : n.label;
+        n.w = Math.min(maxW, lead + n.disp.length * fs * CHAR + subW + markerW + tail);
+      }
+    }
+
+    // Hidden nodes (filtered out) leave the layout entirely, so the map only
+    // spends space on records that are in view.
+    function kidsOf(n) {
+      return n.children.filter(function (c) { return !c.hidden; });
+    }
+
+    function minSpan(n) {
+      var kids = kidsOf(n);
+      if (n.collapsed || !kids.length) {
+        n.span = n.h + ROW_GAP;
+      } else {
+        var sum = 0;
+        kids.forEach(function (c) { sum += minSpan(c); });
+        n.span = Math.max(n.h + ROW_GAP, sum);
+      }
+      return n.span;
+    }
+    function place(n, top) {
+      n.y = top + n.span / 2;
+      var kids = kidsOf(n);
+      if (n.collapsed || !kids.length) return;
+      var sum = kids.reduce(function (a, c) { return a + c.span; }, 0);
+      var y = top + (n.span - sum) / 2;
+      kids.forEach(function (c) { place(c, y); y += c.span; });
+    }
+
+    function layout() {
+      if (rect().width < 640) layoutVertical();
+      else layoutButterfly();
+    }
+
+    // Narrow screens: one indented column, root at the top - the only shape
+    // that stays readable on a phone.
+    function layoutVertical() {
+      vertical = true;
+      (function walk(n, depth) {
+        if (n.hidden) return;
+        n.depth = depth;
+        n.side = null;
+        measure(n);
+        if (!n.collapsed) kidsOf(n).forEach(function (c) { walk(c, depth + 1); });
+      })(root, 0);
+
+      (function vSpan(n) {
+        if (n.hidden) return 0;
+        var kids = kidsOf(n);
+        if (n.collapsed || !kids.length) {
+          n.span = n.h + VGAP;
+          return n.span;
+        }
+        var sum = 0;
+        kids.forEach(function (c) { sum += vSpan(c); });
+        n.span = n.h + VGAP + sum;
+        return n.span;
+      })(root);
+
+      (function vPlace(n, top) {
+        if (n.hidden) return;
+        n.x = n.depth * INDENT;
+        n.y = top + n.h / 2;
+        var kids = kidsOf(n);
+        if (n.collapsed || !kids.length) return;
+        var y = top + n.h + VGAP;
+        kids.forEach(function (c) { vPlace(c, y); y += c.span; });
+      })(root, 0);
+
+      contentH = root.span;
+      contentW = 0;
+      visibleNodes(function (n) { contentW = Math.max(contentW, n.x + n.w); });
+    }
+
+    function layoutButterfly() {
+      vertical = false;
+      var colW = { R: [], L: [] };
+
+      // Pass 1: depth, side and measured size for every visible node.
+      (function walk(n, depth, side) {
+        if (n.hidden) return;
+        n.depth = depth;
+        if (depth === 1) side = n.frame;
+        if (depth >= 1) n.side = side;
+        measure(n);
+        if (depth >= 1) colW[side][depth] = Math.max(colW[side][depth] || 0, n.w);
+        if (!n.collapsed) kidsOf(n).forEach(function (c) { walk(c, depth + 1, side); });
+      })(root, 0, null);
+
+      // Column offsets per side - each column as wide as its widest pill.
+      var colX = { R: [], L: [] };
+      ["R", "L"].forEach(function (side) {
+        var offset = 0;
+        for (var d = 1; d < (colW[side].length || 1); d++) {
+          if (!colW[side][d]) continue;
+          colX[side][d] = offset;
+          offset += colW[side][d] + COL_GAP;
+        }
+      });
+
+      // Vertical spans for each side, then place both sides around the root.
+      minSpan(root);
+      var total = { R: 0, L: 0 };
+      kidsOf(root).forEach(function (b) { total[b.side] += b.span; });
+      ["R", "L"].forEach(function (side) {
+        var top = -total[side] / 2;
+        kidsOf(root).filter(function (b) { return b.side === side; }).forEach(function (b) {
+          place(b, top);
+          top += b.span;
+        });
+      });
+      root.y = 0;
+      root.span = Math.max(root.h + ROW_GAP, total.R, total.L);
+
+      // Horizontal placement, mirrored for the left side.
+      var rootRight = root.w;
+      (function assignX(n) {
+        if (n.hidden) return;
+        if (n.depth === 0) {
+          n.x = 0;
+        } else if (n.side === "R") {
+          n.x = rootRight + COL_GAP + colX.R[n.depth];
+        } else {
+          n.x = -COL_GAP - colX.L[n.depth] - n.w;
+        }
+        if (!n.collapsed) kidsOf(n).forEach(assignX);
+      })(root);
+
+      // Normalise to a positive canvas and record its size.
+      var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      visibleNodes(function (n) {
+        minX = Math.min(minX, n.x); maxX = Math.max(maxX, n.x + n.w);
+        minY = Math.min(minY, n.y - n.h / 2); maxY = Math.max(maxY, n.y + n.h / 2);
+      });
+      visibleNodes(function (n) { n.x -= minX; n.y -= minY; });
+      contentW = maxX - minX;
+      contentH = maxY - minY;
+    }
+
+    // ----------------------------------------------------------- rendering
+    var svg = document.getElementById("atlas");
+    var viewport = document.getElementById("viewport");
+    var linksEl = document.getElementById("links");
+    var nodesEl = document.getElementById("nodes");
+    var defsEl = document.getElementById("defs");
+    var wrap = document.getElementById("wrap");
+    var tooltip = document.getElementById("tooltip");
+    var inspector = document.getElementById("inspector");
+
+    function visibleNodes(fn) {
+      (function walk(n) {
+        if (n.hidden) return;
+        fn(n);
+        if (!n.collapsed) kidsOf(n).forEach(walk);
+      })(root);
+    }
+
+    function buildDefs() {
+      var out = [];
+      Object.keys(BRANCH).forEach(function (key) {
+        var b = BRANCH[key];
+        out.push('<linearGradient id="fill-' + key + '" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0" stop-color="' + b.grad[0] + '"/>' +
+          '<stop offset="1" stop-color="' + b.grad[1] + '"/></linearGradient>');
+      });
+      defsEl.innerHTML = out.join("");
+    }
+
+    function linkSvg(p, c) {
+      var strong = c.depth <= 1;
+      var d;
+      if (vertical) {
+        var vx1 = p.x + 14;
+        var vy1 = p.y + p.h / 2;
+        var vx2 = c.x;
+        var vy2 = c.y;
+        var my = (vy1 + vy2) / 2;
+        d = "M" + vx1 + "," + vy1 + " C" + vx1 + "," + my + " " + vx2 + "," + my + " " + vx2 + "," + vy2;
+      } else {
+        var left = c.side === "L";
+        var x1 = left ? p.x : p.x + p.w;
+        var x2 = left ? c.x + c.w : c.x;
+        var y1 = p.y;
+        var y2 = c.y;
+        var mx = (x1 + x2) / 2;
+        d = "M" + x1 + "," + y1 + " C" + mx + "," + y1 + " " + mx + "," + y2 + " " + x2 + "," + y2;
+      }
+      return '<path class="link" data-from="' + p.id + '" data-to="' + c.id + '" d="' + d +
+        '" fill="none" stroke="' + BRANCH[c.branch].link + '" stroke-width="' + (strong ? 2 : 1.4) +
+        '" stroke-opacity="' + (strong ? 0.7 : 0.45) + '"/>';
+    }
+
+    function nodeSvg(n, entering) {
+      var b = BRANCH[n.branch];
+      var k = n.kind;
+      var h = n.h;
+      var hasKids = n.children.length > 0;
+      var left = n.side === "L";
+      var cls = "node " + k + (hasKids ? " has-kids" : "");
+      var style = k === "leaf" ? ' style="--c:' + b.link + '"' : "";
+      var delay = entering ? ' style="animation-delay:' + (n.depth * 45) + 'ms"' : "";
+      var out = '<g class="' + cls + (entering ? " enter" : "") + '" data-id="' + n.id + '"' + style + delay +
+        ' transform="translate(' + n.x + "," + (n.y - h / 2) + ')"' +
+        (hasKids ? ' tabindex="0" role="button" aria-expanded="' + (!n.collapsed) + '"' : ' tabindex="0" role="button"') +
+        ' aria-label="' + esc(n.label + (n.sub ? ", " + n.sub : "")) + '">';
+
+      if (k === "leaf") {
+        out += '<rect class="pill" width="' + n.w + '" height="' + h + '" rx="' + (h / 2) + '" fill="#ffffff" stroke="#d9d9d9"/>';
+        out += '<rect x="' + (left ? n.w - 4 : 0) + '" y="0" width="4" height="' + h + '" rx="2" fill="url(#fill-' + n.branch + ')"/>';
+      } else if (k === "group") {
+        out += '<rect class="pill" width="' + n.w + '" height="' + h + '" rx="' + (h / 2) + '" fill="' + b.tint + '" stroke="' + b.tintLine + '"/>';
+      } else {
+        out += '<rect class="pill" width="' + n.w + '" height="' + h + '" rx="' + (h / 2) + '" fill="url(#fill-' + n.branch + ')"/>';
+      }
+
+      if (k === "root") {
+        out += '<text x="22" y="' + (h / 2 - 9) + '" fill="' + b.text + '" font-size="17" font-weight="700" dominant-baseline="middle">' + esc(n.disp) + '</text>';
+        out += '<text x="22" y="' + (h / 2 + 13) + '" fill="' + b.text + '" font-size="11" opacity=".82" dominant-baseline="middle">' + esc(n.sub) + '</text>';
+        out += '<g transform="translate(' + (n.w - 26) + ',' + (h / 2) + ')">' +
+          '<circle r="10" fill="#c9a22b"/>' +
+          '<path d="M0,-5.5 L2.4,0 L0,5.5 L-2.4,0 Z" fill="#fff"/></g>';
+      } else if (n.twoLine) {
+        // Two-line record pill: title and tag on top, the decision facts below.
+        var tx = left ? n.w - 24 : 24;
+        var anchor2 = left ? ' text-anchor="end"' : "";
+        out += '<circle cx="' + (left ? n.w - 12 : 12) + '" cy="' + (h / 2) + '" r="3.5" fill="' + n.tone + '"/>';
+        out += '<text x="' + tx + '" y="' + (h / 2 - 7) + '" fill="' + b.ink + '" font-size="' + n.fs + '" font-weight="600" dominant-baseline="middle"' + anchor2 + '>' + esc(n.disp) + '</text>';
+        if (n.tag) {
+          out += '<text x="' + (left ? 10 : n.w - 10) + '" y="' + (h / 2 - 7) + '" text-anchor="' + (left ? "start" : "end") + '" fill="' + (n.tagTone || n.tone) + '" font-size="9.5" font-weight="700" dominant-baseline="middle">' + esc(n.tag) + '</text>';
+        }
+        out += '<text x="' + tx + '" y="' + (h / 2 + 8) + '" fill="#6a7078" font-size="10.5" dominant-baseline="middle"' + anchor2 + '>' + esc(n.sub) + '</text>';
+      } else {
+        var textFill = (k === "group" || k === "leaf") ? b.ink : b.text;
+        var anchor = left ? ' text-anchor="end"' : "";
+        var labelX = left ? n.w - 18 : 18;
+        out += '<text x="' + labelX + '" y="' + (h / 2 + 0.5) + '" fill="' + textFill + '" font-size="' + n.fs + '" font-weight="' + (k === "branch" ? 700 : 600) + '" dominant-baseline="middle"' + anchor + '>' + esc(n.disp) + '</text>';
+        if (k === "group" && hasKids) {
+          var marker = n.collapsed ? "+" + kidsOf(n).length : "\u2212";
+          out += '<text x="' + (left ? 14 : n.w - 14) + '" y="' + (h / 2 + 0.5) + '" text-anchor="' + (left ? "start" : "end") + '" fill="' + b.ink + '" font-size="11.5" font-weight="700" opacity=".8" dominant-baseline="middle">' + marker + '</text>';
+        } else if (n.sub) {
+          out += '<text x="' + (left ? 14 : n.w - 14) + '" y="' + (h / 2 + 0.5) + '" text-anchor="' + (left ? "start" : "end") + '" fill="' + (k === "branch" ? b.text : (n.subTone || "#6a7078")) + '" font-size="11" opacity=".85" dominant-baseline="middle">' + esc(n.sub) + '</text>';
+        }
+      }
+      return out + "</g>";
+    }
+
+    var prevVisible = new Set();
+    function render() {
+      layout();
+      var linkParts = [];
+      var nodeParts = [];
+      var now = new Set();
+      (function walk(n) {
+        if (n.hidden) return;
+        now.add(n.id);
+        nodeParts.push(nodeSvg(n, !prevVisible.has(n.id)));
+        if (!n.collapsed) {
+          kidsOf(n).forEach(function (c) {
+            linkParts.push(linkSvg(n, c));
+            walk(c);
+          });
+        }
+      })(root);
+      linksEl.innerHTML = linkParts.join("");
+      nodesEl.innerHTML = nodeParts.join("");
+      prevVisible = now;
+      paintStates();
+    }
+
+    // -------------------------------------------------------- camera
+    var cam = { scale: 1, tx: 0, ty: 0 };
+    var anim = null;
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function apply() {
+      viewport.setAttribute("transform", "translate(" + cam.tx + "," + cam.ty + ") scale(" + cam.scale + ")");
+    }
+    function clampScale(s) { return Math.min(2.2, Math.max(0.3, s)); }
+    function rect() { return wrap.getBoundingClientRect(); }
+    function isWide() { return window.innerWidth > 760; }
+    function panelOffset() {
+      return isWide() && inspector.classList.contains("open") ? 180 : 0;
+    }
+
+    function moveTo(s, tx, ty, animate) {
+      if (anim) { cancelAnimationFrame(anim.raf); anim = null; }
+      if (!animate || reduceMotion) {
+        cam.scale = s; cam.tx = tx; cam.ty = ty; apply();
+        return;
+      }
+      var from = { scale: cam.scale, tx: cam.tx, ty: cam.ty };
+      var t0 = performance.now();
+      var dur = 340;
+      anim = {};
+      function step(t) {
+        var k = Math.min(1, (t - t0) / dur);
+        var e = 1 - Math.pow(1 - k, 3);
+        cam.scale = from.scale + (s - from.scale) * e;
+        cam.tx = from.tx + (tx - from.tx) * e;
+        cam.ty = from.ty + (ty - from.ty) * e;
+        apply();
+        if (k < 1) anim.raf = requestAnimationFrame(step); else anim = null;
+      }
+      anim.raf = requestAnimationFrame(step);
+    }
+
+    function fit(animate) {
+      var r = rect();
+      var pad = 40;
+      var s = clampScale(Math.min(
+        (r.width - pad * 2) / Math.max(1, contentW),
+        (r.height - pad * 2) / Math.max(1, contentH),
+        1.4
+      ));
+      moveTo(s, (r.width - contentW * s) / 2 - panelOffset(), (r.height - contentH * s) / 2, animate);
+    }
+
+    function centerOn(n, s, animate) {
+      var r = rect();
+      s = clampScale(s || cam.scale);
+      var cx = r.width / 2 - panelOffset();
+      var cy = r.height / 2;
+      // On phones the inspector is a bottom sheet - centre in the area above it.
+      if (!isWide() && inspector.classList.contains("open")) cy = r.height * 0.24;
+      moveTo(s, cx - (n.x + n.w / 2) * s, cy - n.y * s, animate);
+    }
+
+    function zoomBy(k, cx, cy, animate) {
+      var r = rect();
+      var mx = cx == null ? r.width / 2 : cx;
+      var my = cy == null ? r.height / 2 : cy;
+      var ns = clampScale(cam.scale * k);
+      k = ns / cam.scale;
+      moveTo(ns, mx - (mx - cam.tx) * k, my - (my - cam.ty) * k, animate);
+    }
+
+    // --------------------------------------------------- interactions
+    wrap.addEventListener("wheel", function (e) {
+      var r = rect();
+      if (e.ctrlKey || e.metaKey) {
+        // Ctrl/Cmd + scroll zooms around the point under the cursor.
+        e.preventDefault();
+        zoomBy(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top, false);
+        return;
+      }
+      // A plain wheel or a two-finger trackpad scroll pans the map: this is a
+      // canvas, there is no page underneath to scroll.
+      e.preventDefault();
+      var k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? r.height : 1;
+      var dx = e.deltaX * k;
+      var dy = e.deltaY * k;
+      if (e.shiftKey && !dx) { dx = dy; dy = 0; }
+      moveTo(cam.scale, cam.tx - dx, cam.ty - dy, false);
+    }, { passive: false });
+
+    var drag = null;
+    var pointers = new Map();
+    var pinch = null;
+
+    function pinchDistance() {
+      var pts = Array.from(pointers.values());
+      var dx = pts[0].x - pts[1].x;
+      var dy = pts[0].y - pts[1].y;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    wrap.addEventListener("pointerdown", function (e) {
+      if (e.target.closest(".node")) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 1) {
+        drag = { x: e.clientX, y: e.clientY, tx: cam.tx, ty: cam.ty };
+        wrap.classList.add("dragging");
+        try { wrap.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+      } else if (pointers.size === 2) {
+        drag = null;
+        var pts = Array.from(pointers.values());
+        pinch = { d: pinchDistance(), mx: (pts[0].x + pts[1].x) / 2, my: (pts[0].y + pts[1].y) / 2 };
+      }
+      dismissHint();
+    });
+    wrap.addEventListener("pointermove", function (e) {
+      if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && pointers.size === 2) {
+        var d = pinchDistance();
+        var pts = Array.from(pointers.values());
+        var mx = (pts[0].x + pts[1].x) / 2;
+        var my = (pts[0].y + pts[1].y) / 2;
+        var r = rect();
+        if (pinch.d > 0) zoomBy(d / pinch.d, mx - r.left, my - r.top, false);
+        // Moving both fingers together is a two-finger scroll: pan with it.
+        cam.tx += mx - pinch.mx;
+        cam.ty += my - pinch.my;
+        apply();
+        pinch.d = d;
+        pinch.mx = mx;
+        pinch.my = my;
+        return;
+      }
+      if (!drag) return;
+      cam.tx = drag.tx + (e.clientX - drag.x);
+      cam.ty = drag.ty + (e.clientY - drag.y);
+      apply();
+    });
+    function endPointer(e) {
+      pointers.delete(e.pointerId);
+      if (pointers.size < 2) pinch = null;
+      if (pointers.size === 0) { drag = null; wrap.classList.remove("dragging"); }
+    }
+    wrap.addEventListener("pointerup", endPointer);
+    wrap.addEventListener("pointercancel", endPointer);
+
+    // Double-click on empty canvas re-fits - escape hatch after any pan/zoom.
+    wrap.addEventListener("dblclick", function (e) {
+      if (e.target.closest(".node")) return;
+      fit(true);
+    });
+
+    document.querySelector(".controls").addEventListener("click", function (e) {
+      var btn = e.target.closest("button");
+      if (!btn) return;
+      var act = btn.getAttribute("data-act");
+      if (act === "fit") fit(true);
+      else if (act === "expand") setAll(false);
+      else if (act === "collapse") setAll(true);
+      else if (act === "zoom") zoomBy(btn.getAttribute("data-dir") === "1" ? 1.25 : 1 / 1.25, null, null, true);
+      dismissHint();
+    });
+
+    function setAll(collapsed) {
+      (function walk(n, depth) {
+        if (n.children.length) n.collapsed = collapsed && depth >= 1;
+        n.children.forEach(function (c) { walk(c, depth + 1); });
+      })(root, 0);
+      render();
+      fit(true);
+    }
+
+    // -------------------------------------------------- hover and tooltip
+    function ancestorsOf(n) {
+      var set = new Set();
+      while (n) { set.add(n.id); n = n.parent; }
+      return set;
+    }
+    function clearHot() {
+      svg.classList.remove("hovering");
+      tooltip.style.display = "none";
+      nodesEl.querySelectorAll(".hot").forEach(function (el) { el.classList.remove("hot"); });
+      linksEl.querySelectorAll(".hot").forEach(function (el) { el.classList.remove("hot"); });
+    }
+    function markHot(n) {
+      var hot = ancestorsOf(n);
+      svg.classList.add("hovering");
+      nodesEl.querySelectorAll(".node").forEach(function (el) {
+        el.classList.toggle("hot", hot.has(el.getAttribute("data-id")));
+      });
+      linksEl.querySelectorAll(".link").forEach(function (el) {
+        el.classList.toggle("hot", hot.has(el.getAttribute("data-from")) && hot.has(el.getAttribute("data-to")));
+      });
+    }
+    function showTooltip(n, clientX, clientY) {
+      if (!n.meta.length) { tooltip.style.display = "none"; return; }
+      var html = '<div class="tt-title">' + esc(n.label) + "</div>";
+      n.meta.slice(0, 4).forEach(function (row) {
+        html += '<div class="tt-row"><span>' + esc(row[0]) + "</span><b>" + esc(row[1]) + "</b></div>";
+      });
+      if (n.url) html += '<div class="tt-hint">Double-click opens the official page</div>';
+      tooltip.innerHTML = html;
+      tooltip.style.display = "block";
+      var r = rect();
+      var x = clientX - r.left + 14;
+      var y = clientY - r.top + 14;
+      tooltip.style.left = Math.max(6, Math.min(x, r.width - tooltip.offsetWidth - 10)) + "px";
+      tooltip.style.top = Math.max(6, Math.min(y, r.height - tooltip.offsetHeight - 10)) + "px";
+    }
+
+    nodesEl.addEventListener("mouseover", function (e) {
+      var g = e.target.closest(".node");
+      if (!g) return;
+      var n = byId.get(g.getAttribute("data-id"));
+      if (!n) return;
+      markHot(n);
+      showTooltip(n, e.clientX, e.clientY);
+    });
+    nodesEl.addEventListener("mousemove", function (e) {
+      var g = e.target.closest(".node");
+      if (!g) return;
+      var n = byId.get(g.getAttribute("data-id"));
+      if (n) showTooltip(n, e.clientX, e.clientY);
+    });
+    nodesEl.addEventListener("mouseout", function (e) {
+      var g = e.target.closest(".node");
+      if (!g) return;
+      var to = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest(".node") : null;
+      if (to === g) return;
+      clearHot();
+    });
+    // Keyboard users get the same context as the mouse: the tooltip follows focus.
+    nodesEl.addEventListener("focusin", function (e) {
+      var g = e.target.closest(".node");
+      if (!g) return;
+      var n = byId.get(g.getAttribute("data-id"));
+      if (!n) return;
+      markHot(n);
+      var r = g.getBoundingClientRect();
+      showTooltip(n, r.right - 8, r.top + r.height / 2);
+    });
+    nodesEl.addEventListener("focusout", function (e) {
+      var g = e.target.closest(".node");
+      if (!g) return;
+      var to = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest(".node") : null;
+      if (to === g) return;
+      clearHot();
+    });
+
+    // -------------------------------------------------- select / inspector
+    var selected = null;
+    var history = [];
+
+    function pathOf(n) {
+      var out = [];
+      while (n) { out.unshift(n.label); n = n.parent; }
+      return out;
+    }
+    function kindLabel(n) {
+      if (n.kind === "root") return "The whole map";
+      if (n.kind === "branch") return "Branch \u00b7 " + kidsOf(n).length + " groups";
+      if (n.kind === "group") return "Group \u00b7 " + kidsOf(n).length + " records";
+      if (n.branch === "cty") return "Country";
+      if (n.branch === "src") return "Source";
+      return "Opportunity";
+    }
+
+    // Related records across branches - the reason the atlas beats a plain
+    // tree: a country opens onto its opportunities and sources, and every
+    // card walks to the matching pill on the map.
+    function relatedGroups(n) {
+      var groups = [];
+      function add(title, items) {
+        items = items.filter(function (it) { return it.node && !it.node.hidden; });
+        if (items.length) groups.push({ title: title, items: items });
+      }
+      if (n.recordType === "country") {
+        var e = countryMap.get(n.record);
+        if (!e) return groups;
+        // Open opportunities first, then pending, then past - then by date.
+        function rank(o) {
+          return o.deadlineStatus === "future" ? 0 : o.deadlineStatus === "past" ? 2 : 1;
+        }
+        var oppList = e.oppList.filter(passes).slice().sort(function (a, b) {
+          return rank(a) - rank(b) || String(a.deadline || "9999").localeCompare(String(b.deadline || "9999"));
+        });
+        add("Opportunities here", oppList.map(function (o) {
+          return {
+            node: oppNode.get(o.id),
+            title: clean(o.title),
+            meta: (clean(o.deadlineHuman) || "Deadline on the official site") +
+              (o.fundingPercent ? " \u00b7 " + o.fundingPercent + "%" : ""),
+            status: o.deadlineStatus
+          };
+        }));
+        add("Sources here", e.srcList.map(function (s) {
+          return {
+            node: srcNode.get(s.id),
+            title: clean(String(s.name).split(" \u00b7 ")[0]),
+            meta: (s.status || "pending") +
+              (s.nepal_eligible === true ? " \u00b7 Nepal eligible" : s.nepal_eligible === false ? " \u00b7 not Nepal eligible" : ""),
+            status: "src"
+          };
+        }));
+      } else if (n.recordType === "opportunity" || n.recordType === "source") {
+        var names = countriesOf(n.record.country);
+        add(names.length > 1 ? "Countries" : "Country", names.map(function (c) {
+          var rec = countryMap.get(c) || { opps: 0, sources: 0 };
+          return {
+            node: countryNode.get(c),
+            title: c,
+            meta: rec.opps + " opportunities \u00b7 " + rec.sources + " sources",
+            status: "cty"
+          };
+        }));
+      }
+      return groups;
+    }
+
+    // What a student needs from a record, in their order of concern: can I
+    // still apply, what does it give me, am I eligible, and where did it come
+    // from. The map already carries the tree; the panel carries the meaning.
+    function statusOf(o) {
+      if (o.deadlineStatus === "past") return { cls: "past", label: "Deadline passed" };
+      if (o.deadlineStatus === "future") {
+        var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(o.deadline || ""));
+        if (m) {
+          var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+          var days = Math.round((d - new Date()) / 86400000);
+          if (days === 0) return { cls: "", label: "Closes today" };
+          if (days > 0 && days <= 7) return { cls: "", label: "Closing in " + days + " day" + (days === 1 ? "" : "s") };
+          if (days > 7 && days <= 45) return { cls: "", label: "Closing soon" };
+        }
+        return { cls: "", label: "Open now" };
+      }
+      return { cls: "pending", label: "Cycle pending" };
+    }
+    function prose(title, text) {
+      text = clean(text).trim();
+      if (!text) return "";
+      return '<div class="insp-section"><h3>' + esc(title) + '</h3><p class="insp-prose">' + esc(text) + '</p></div>';
+    }
+    function opportunityContext(o) {
+      var st = statusOf(o);
+      var html = '<div class="ctx-status' + (st.cls ? " " + st.cls : "") + '">' +
+        '<span class="dot"></span><span>' + esc(st.label) + '</span>' +
+        (o.deadlineHuman ? ' <span class="ctx-when">' + esc(clean(o.deadlineHuman)) + '</span>' : '') +
+        '</div>';
+      html += '<dl class="meta">' + [
+        ["Provider", clean(o.provider)],
+        ["Level", o.level ? o.level.charAt(0).toUpperCase() + o.level.slice(1) : "n/a"],
+        ["Funding", (o.fundingPercent || 0) + "%" + (o.fundingType ? " \u00b7 " + o.fundingType : "")],
+        ["Deadline", clean(o.deadlineHuman) || "See official site"]
+      ].map(function (row) {
+        return '<div class="meta-row"><dt>' + esc(row[0]) + '</dt><dd>' + esc(row[1]) + '</dd></div>';
+      }).join("") + '</dl>';
+      html += prose("What it covers", o.coverage);
+      html += prose("Can you apply", o.eligibility);
+      html += prose("Summary", o.summary);
+      var bits = [];
+      if (o.source) bits.push("found by " + o.source);
+      if (o.verifiedAt) bits.push("verified " + o.verifiedAt);
+      if (typeof o.confidence === "number") bits.push("confidence " + o.confidence.toFixed(2));
+      if (o.failureMode) bits.push("failure mode: " + o.failureMode);
+      if (bits.length) html += '<p class="insp-sub">' + esc(bits.join(" \u00b7 ")) + '</p>';
+      return html;
+    }
+
+    function buildInspector(n) {
+      var html = '<div class="insp-head">' +
+        '<button type="button" class="insp-close" data-act="close" aria-label="Close inspector">&times;</button>' +
+        '<div class="insp-crumb">' + pathOf(n).map(esc).join(" / ") + '</div>' +
+        '<h2>' + esc(n.label) + '</h2>' +
+        '<div class="insp-kind">' + esc(kindLabel(n)) + '</div></div>';
+
+      var related = relatedGroups(n);
+      html += '<div class="insp-body">';
+      if (n.recordType === "opportunity") {
+        html += opportunityContext(n.record);
+      } else if (n.meta.length) {
+        html += '<dl class="meta">' + n.meta.map(function (row) {
+          return '<div class="meta-row"><dt>' + esc(row[0]) + '</dt><dd>' + esc(row[1]) + '</dd></div>';
+        }).join("") + '</dl>';
+      }
+
+      related.forEach(function (g) {
+        html += '<div class="insp-section"><h3>' + esc(g.title) + ' \u00b7 ' + g.items.length + '</h3><div class="item-list">';
+        g.items.forEach(function (it) {
+          html += '<button type="button" class="item-btn" data-id="' + it.node.id + '">' +
+            '<span class="it-title">' + esc(trunc(it.title, 52)) + '</span>' +
+            '<span class="it-meta"><i class="st-dot ' + esc(it.status || "") + '"></i>' + esc(it.meta) + '</span>' +
+            '</button>';
+        });
+        html += '</div></div>';
+      });
+
+      if (n.recordType === "country") {
+        var rec0 = countryMap.get(n.record);
+        var hiddenOpps = rec0 ? rec0.oppList.filter(function (o) { return !passes(o); }).length : 0;
+        if (hiddenOpps) {
+          html += '<p class="insp-note">' + hiddenOpps + ' more opportunit' + (hiddenOpps === 1 ? "y" : "ies") +
+            ' hidden by the current filter.</p>';
+        }
+      }
+
+      var kids = n.children.filter(function (c) { return !c.hidden; });
+      if (kids.length) {
+        html += '<div class="insp-section"><h3>Contains ' + kids.length + '</h3><div class="item-list">';
+        kids.slice(0, 14).forEach(function (c) {
+          html += '<button type="button" class="item-btn" data-id="' + c.id + '">' +
+            '<span class="it-title">' + esc(trunc(c.label, 46)) + '</span>' +
+            '<span class="it-meta">' + esc(c.sub ? trunc(c.sub, 20) : c.children.length ? c.children.length + " inside" : "") + '</span>' +
+            '</button>';
+        });
+        html += '</div>';
+        if (kids.length > 14) {
+          html += '<p class="insp-note">' + (kids.length - 14) + ' more - unfold the pill on the map to see them all.</p>';
+        }
+      }
+      if (!n.meta.length && !n.children.length && !related.length) {
+        html += '<div class="insp-empty">No extra details recorded for this node.</div>';
+      }
+      if (n.kind === "root") {
+        html += '<p class="insp-note">This map joins four views of the same data: <b>opportunities</b> you recorded, the <b>sources</b> they came from, the <b>countries</b> involved and the <b>funding</b> levels. Click a branch to unfold it; select any pill for details.</p>';
+      }
+      html += '</div>';
+
+      html += '<div class="insp-actions">';
+      if (history.length) {
+        html += '<button type="button" class="btn" data-act="back">&larr; Back</button>';
+      }
+      if (n.url) {
+        html += '<a class="btn primary" href="' + esc(n.url) + '" target="_blank" rel="noopener">Open official page</a>';
+      }
+      if (n.children.length) {
+        html += '<button type="button" class="btn" data-act="toggle">' + (n.collapsed ? "Unfold" : "Fold") + '</button>';
+      }
+      html += '<button type="button" class="btn" data-act="center">Center on map</button>';
+      html += '</div>';
+
+      inspector.innerHTML = html;
+    }
+
+    // All pills that share a record with the selected one, plus the path from
+    // the root to each of them - so the map itself shows the relation instead
+    // of leaving it implicit in the panel.
+    function relatedIds(n) {
+      var ids = new Set();
+      if (!n) return ids;
+      var targets = [n];
+      if (n.recordType === "country") {
+        var e = countryMap.get(n.record);
+        if (e) {
+          e.oppList.forEach(function (o) { var x = oppNode.get(o.id); if (x && !x.hidden) targets.push(x); });
+          e.srcList.forEach(function (s) { var x = srcNode.get(s.id); if (x && !x.hidden) targets.push(x); });
+        }
+      } else if (n.recordType === "opportunity" || n.recordType === "source") {
+        countriesOf(n.record.country).forEach(function (c) { var x = countryNode.get(c); if (x && !x.hidden) targets.push(x); });
+      }
+      targets.forEach(function (t) { ancestorsOf(t).forEach(function (id) { ids.add(id); }); });
+      return ids;
+    }
+
+    function paintSpotlight() {
+      // A search query owns the map's emphasis; the spotlight only returns
+      // when the query is cleared.
+      var lit = selected && !(searchEl && searchEl.value.trim()) ? relatedIds(selected) : null;
+      nodesEl.querySelectorAll(".node").forEach(function (el) {
+        var id = el.getAttribute("data-id");
+        el.classList.toggle("spot", !!lit && lit.has(id));
+        el.classList.toggle("spot-dim", !!lit && !lit.has(id));
+      });
+      linksEl.querySelectorAll(".link").forEach(function (el) {
+        var both = !!lit && lit.has(el.getAttribute("data-from")) && lit.has(el.getAttribute("data-to"));
+        el.classList.toggle("spot", both);
+        el.classList.toggle("spot-dim", !!lit && !both);
+      });
+    }
+
+    function paintStates() {
+      nodesEl.querySelectorAll(".node").forEach(function (el) {
+        el.classList.toggle("selected", !!selected && el.getAttribute("data-id") === selected.id);
+      });
+      paintSpotlight();
+      applySearchToDom();
+    }
+
+    function select(n, opts) {
+      opts = opts || {};
+      if (!opts.fromHistory && selected && selected.id !== n.id) {
+        history.push(selected);
+        if (history.length > 24) history.shift();
+      }
+      var wasOpen = inspector.classList.contains("open");
+      selected = n;
+      buildInspector(n);
+      inspector.classList.add("open");
+      paintStates();
+      if (opts.skipCamera) return;
+      // Only move the camera when the panel just opened (it changes the usable
+      // width) or the node is not fully visible - clicking a visible node
+      // should not make the map jump.
+      var r = rect();
+      var sx = n.x * cam.scale + cam.tx;
+      var sy = (n.y - n.h / 2) * cam.scale + cam.ty;
+      var sw = n.w * cam.scale;
+      var sh = n.h * cam.scale;
+      var visible = sx >= 0 && sy >= 0 && sx + sw <= r.width - (isWide() ? 360 : 0) && sy + sh <= r.height;
+      if (!wasOpen || !visible) centerOn(n, Math.max(cam.scale, 0.9), true);
+    }
+
+    function goBack() {
+      if (!history.length) return;
+      var prev = history.pop();
+      expandTo(prev);
+      render();
+      select(prev, { fromHistory: true });
+    }
+
+    function closeInspector() {
+      inspector.classList.remove("open");
+      selected = null;
+      history = [];
+      paintStates();
+    }
+
+    inspector.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-act], [data-id]");
+      if (!btn) return;
+      var act = btn.getAttribute("data-act");
+      if (act === "close") { closeInspector(); return; }
+      if (act === "back") { goBack(); return; }
+      if (act === "center" && selected) { centerOn(selected, Math.max(cam.scale, 1), true); return; }
+      if (act === "toggle" && selected && selected.children.length) {
+        toggleNode(selected, { center: false });
+        buildInspector(selected);
+        paintStates();
+        return;
+      }
+      var id = btn.getAttribute("data-id");
+      if (id && byId.has(id)) {
+        var child = byId.get(id);
+        expandTo(child);
+        render();
+        select(child);
+      }
+    });
+
+    // ------------------------------------------------------- unfold / fold
+    function expandTo(n) {
+      var p = n.parent;
+      while (p) { p.collapsed = false; p = p.parent; }
+    }
+
+    function bboxOf(n) {
+      var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      (function walk(m) {
+        minX = Math.min(minX, m.x);
+        maxX = Math.max(maxX, m.x + m.w);
+        minY = Math.min(minY, m.y - m.h / 2);
+        maxY = Math.max(maxY, m.y + m.h / 2);
+        if (!m.collapsed) m.children.forEach(walk);
+      })(n);
+      return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+    }
+
+    function toggleNode(n, opts) {
+      if (!n.children.length) return;
+      opts = opts || {};
+      n.collapsed = !n.collapsed;
+      render();
+      if (n.collapsed) {
+        // Fold keeps the node still under the eye while rows reflow.
+        if (opts.center !== false) centerOn(n, cam.scale, true);
+        return;
+      }
+      var b = bboxOf(n);
+      var r = rect();
+      var pad = 36;
+      var sFit = Math.min((r.width - pad * 2) / b.w, (r.height - pad * 2) / b.h);
+      if (sFit >= 0.5) {
+        var s = clampScale(Math.max(0.7, Math.min(sFit, 1.3)));
+        moveTo(s, (r.width - b.w * s) / 2 - panelOffset() - b.x * s, (r.height - b.h * s) / 2 - b.y * s, true);
+      } else {
+        centerOn(n, Math.max(cam.scale, 0.8), true);
+      }
+    }
+
+    nodesEl.addEventListener("click", function (e) {
+      var g = e.target.closest(".node");
+      if (!g) return;
+      var n = byId.get(g.getAttribute("data-id"));
+      if (!n) return;
+      if (n.children.length) {
+        toggleNode(n);
+        select(n, { skipCamera: true });
+      } else {
+        select(n);
+      }
+    });
+    nodesEl.addEventListener("dblclick", function (e) {
+      var g = e.target.closest(".node");
+      if (!g) return;
+      var n = byId.get(g.getAttribute("data-id"));
+      if (n && n.url) window.open(n.url, "_blank", "noopener");
+    });
+    nodesEl.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var g = e.target.closest(".node");
+      if (!g) return;
+      e.preventDefault();
+      var n = byId.get(g.getAttribute("data-id"));
+      if (!n) return;
+      if (n.children.length) {
+        toggleNode(n);
+        select(n, { skipCamera: true });
+      } else {
+        select(n);
+      }
+    });
+
+    // --------------------------------------------------------------- filters
+    // The default view is the one a student needs: everything that can still
+    // be applied to. Past cycles stay one click away, never the opening view.
+    var filters = { status: "open", funding: "all", sources: "nepal" };
+    function passes(o) {
+      if (filters.status === "open" && o.deadlineStatus === "past") return false;
+      if (filters.status === "past" && o.deadlineStatus !== "past") return false;
+      if (filters.funding === "full" && o.fundingType !== "full") return false;
+      if (filters.funding === "partial" && o.fundingType === "full") return false;
+      return true;
+    }
+    // Unknown eligibility stays visible: only an explicit "no" is hidden.
+    function passesSource(s) {
+      return filters.sources === "all" || s.nepal_eligible !== false;
+    }
+    function visibleCountryOpps(name) {
+      var e = countryMap.get(name);
+      return e ? e.oppList.filter(passes) : [];
+    }
+    function applyFilters(doFit) {
+      var shown = opportunities.filter(passes).length;
+      allNodes.forEach(function (n) {
+        if (n.recordType === "opportunity") n.hidden = !passes(n.record);
+        else if (n.recordType === "source") n.hidden = !passesSource(n.record);
+      });
+      allNodes.forEach(function (n) {
+        if (n.recordType !== "country") return;
+        var rec = countryMap.get(n.record);
+        if (!rec) return;
+        var vis = visibleCountryOpps(n.record);
+        var open = vis.filter(function (o) { return o.deadlineStatus === "future"; })
+          .sort(function (a, b) { return String(a.deadline || "9999").localeCompare(String(b.deadline || "9999")); });
+        var pending = vis.some(function (o) { return o.deadlineStatus !== "future" && o.deadlineStatus !== "past"; });
+        // A country is "available" only when a matching opportunity exists;
+        // registry sources alone must not make it look like a destination.
+        n.sub = vis.length + " opp \u00b7 " + (open.length ? "next " + shortDeadline(open[0]) : pending ? "date TBD" : "closed");
+        n.subTone = open.length ? TONE.open : pending ? TONE.pendingText : TONE.past;
+        var rows = [["All opportunities", rec.opps]];
+        if (filters.status !== "all" || filters.funding !== "all") rows.push(["Matching filter", vis.length]);
+        rows.push(["Open now", open.length]);
+        rows.push(["Next deadline", open.length ? (clean(open[0].deadlineHuman) || shortDeadline(open[0])) : "none open"]);
+        rows.push(["Registry sources", rec.sources]);
+        n.meta = rows;
+        n.hidden = vis.length === 0;
+      });
+      // Most available countries first - the order is the point of the list.
+      var ctyNodes = ctyBranch.children.filter(function (n) { return n.recordType === "country"; });
+      ctyNodes.sort(function (a, b) {
+        var ea = countryMap.get(a.record), eb = countryMap.get(b.record);
+        var va = ea ? ea.oppList.filter(passes).length : 0;
+        var vb = eb ? eb.oppList.filter(passes).length : 0;
+        return vb - va || (eb ? eb.sources : 0) - (ea ? ea.sources : 0) || a.record.localeCompare(b.record);
+      });
+      ctyBranch.children = ctyNodes.concat(ctyBranch.children.filter(function (n) { return n.recordType !== "country"; }));
+      (function hideEmpty(n) {
+        n.children.forEach(hideEmpty);
+        if (n === root) { n.hidden = false; return; }
+        if (n.kind !== "leaf") n.hidden = n.children.length > 0 && n.children.every(function (c) { return c.hidden; });
+      })(root);
+      oppBranch.sub = String(shown);
+      fundBranch.sub = String(shown);
+      srcBranch.sub = String(sources.filter(passesSource).length);
+      var ctyVisible = allNodes.filter(function (n) { return n.recordType === "country" && !n.hidden; });
+      ctyBranch.sub = String(ctyVisible.length) + " \u00b7 " +
+        ctyVisible.filter(function (n) {
+          var e = countryMap.get(n.record);
+          return e && e.oppList.some(function (o) { return passes(o) && o.deadlineStatus === "future"; });
+        }).length + " open";
+      root.sub = shown + " opportunities \u00b7 " + sources.length + " sources";
+      document.getElementById("filterSummary").textContent =
+        shown + " of " + opportunities.length + " opportunities shown" +
+        (filters.status === "open" ? " \u00b7 past deadlines hidden" : filters.status === "past" ? " \u00b7 past deadlines only" : "") +
+        (filters.funding !== "all" ? " \u00b7 " + (filters.funding === "full" ? "full funding only" : "partial funding only") : "") +
+        (filters.sources === "nepal"
+          ? " \u00b7 " + sources.filter(function (s) { return s.nepal_eligible === false; }).length + " sources not open to Nepal hidden"
+          : "");
+      if (selected) {
+        if (selected.hidden) closeInspector();
+        else buildInspector(selected);
+      }
+      render();
+      if (searchEl && searchEl.value.trim()) runSearch();
+      if (doFit) fit(true);
+    }
+    function syncFilterChips() {
+      document.querySelectorAll("[data-filter]").forEach(function (b) {
+        var on = filters[b.getAttribute("data-filter")] === b.getAttribute("data-value");
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+    }
+    document.getElementById("filterbar").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-filter]");
+      if (!b) return;
+      filters[b.getAttribute("data-filter")] = b.getAttribute("data-value");
+      syncFilterChips();
+      applyFilters(true);
+    });
+
+    // ---------------------------------------------------------------- search
+    var searchEl = document.getElementById("search");
+    var matchCountEl = document.getElementById("matchCount");
+    var matches = [];
+    var matchIdx = -1;
+
+    function haystack(n) {
+      return (n.label + " " + (n.sub || "") + " " + n.meta.map(function (m) { return m.join(" "); }).join(" ")).toLowerCase();
+    }
+    function applySearchToDom() {
+      var q = searchEl.value.trim().toLowerCase();
+      var ids = new Set(matches);
+      nodesEl.querySelectorAll(".node").forEach(function (el) {
+        var id = el.getAttribute("data-id");
+        el.classList.toggle("match", q !== "" && ids.has(id));
+        el.classList.toggle("dim", q !== "" && !ids.has(id));
+      });
+    }
+    function runSearch() {
+      var q = searchEl.value.trim().toLowerCase();
+      matches = q ? allNodes.filter(function (n) { return !n.hidden && haystack(n).indexOf(q) >= 0; }).map(function (n) { return n.id; }) : [];
+      matchIdx = -1;
+      matchCountEl.textContent = q ? matches.length + (matches.length === 1 ? " match" : " matches") : "";
+      applySearchToDom();
+      paintSpotlight();
+    }
+    function jumpToMatch(dir) {
+      if (!matches.length) return;
+      matchIdx = (matchIdx + dir + matches.length) % matches.length;
+      var n = byId.get(matches[matchIdx]);
+      if (!n) return;
+      expandTo(n);
+      render();
+      select(n);
+    }
+    searchEl.addEventListener("input", runSearch);
+    searchEl.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); jumpToMatch(1); }
+      else if (e.key === "Escape") { searchEl.value = ""; runSearch(); searchEl.blur(); }
+    });
+
+    // ---------------------------------------------------------------- hint
+    var hint = document.getElementById("hint");
+    var hintGone = false;
+    function dismissHint() {
+      if (hintGone) return;
+      hintGone = true;
+      hint.classList.add("gone");
+      setTimeout(function () { if (hint.parentNode) hint.parentNode.removeChild(hint); }, 400);
+    }
+
+    // ---------------------------------------------------------------- chrome
+    function buildChrome() {
+      document.getElementById("legend").innerHTML = Object.keys(BRANCH_LABELS).map(function (key) {
+        var b = BRANCH[key];
+        return '<span><i class="swatch" style="background:linear-gradient(90deg,' + b.grad[0] + "," + b.grad[1] + ')"></i>' +
+          BRANCH_LABELS[key] + "</span>";
+      }).join("") +
+        '<span><i class="dotk" style="background:' + TONE.open + '"></i>open' +
+        '<i class="dotk" style="background:' + TONE.soon + ';margin-left:8px"></i>ending soon' +
+        '<i class="dotk" style="background:' + TONE.pending + ';margin-left:8px"></i>date pending' +
+        '<i class="dotk" style="background:' + TONE.past + ';margin-left:8px"></i>closed</span>';
+
+      var openNow = opportunities.filter(function (o) { return o.deadlineStatus === "future"; }).length;
+      var nepalYes = sources.filter(function (s) { return s.nepal_eligible === true; }).length;
+      document.getElementById("statline").innerHTML =
+        "<b>" + opportunities.length + "</b> opportunities (" + openNow + " open now) \u00b7 " +
+        "<b>" + sources.length + "</b> sources (" + nepalYes + " Nepal-eligible) \u00b7 " +
+        "<b>" + countryMap.size + "</b> countries \u00b7 <b>" + gaps.length + "</b> coverage gaps";
+
+      document.getElementById("generated").textContent = srcPayload.generatedAt
+        ? "Sources synced " + srcPayload.generatedAt.replace("T", " ")
+        : "Sources registry not loaded";
+    }
+
+    // ----------------------------------------------------------------- init
+    buildDefs();
+    syncFilterChips();
+    applyFilters(false);
+    buildChrome();
+    fit(false);
+
+    // Re-layout and re-fit whenever the canvas changes size (the layout itself
+    // depends on width: butterfly on wide screens, vertical tree on phones).
+    var resizeTimer = null;
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () { render(); fit(false); }, 120);
+      }).observe(wrap);
+    }
+    window.addEventListener("load", function () { render(); fit(false); });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { render(); fit(false); }).catch(function () {});
+    }
+
+    // Keyboard: "/" focuses search, Escape closes the inspector.
+    document.addEventListener("keydown", function (e) {
+      var tag = (e.target.tagName || "").toLowerCase();
+      var typing = tag === "input" || tag === "textarea";
+      if (e.key === "/" && !typing) { e.preventDefault(); searchEl.focus(); }
+      else if (e.key === "Escape" && !typing) { closeInspector(); }
+    });
+  })();
+  </script>
+</body>
+</html>

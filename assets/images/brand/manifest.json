@@ -1,0 +1,137 @@
+{
+  "project": "Fall 2028 Scholarship Tracker",
+  "brand": "Compass (owl mascot guide)",
+  "style": "Minimalist Flat Vector, 2px stroke, inclusive silhouettes, clean geometry",
+  "palette": {
+    "teal": "#0f766e",
+    "gold": "#c9a22b",
+    "navy": "#132a3f"
+  },
+  "specs": {
+    "size": "2K (2048px) master",
+    "naming": "{system}_{asset}_{variant}_{size}_{ratio}.png",
+    "background": "Transparent for logos/icons, white for illustrations"
+  },
+  "batches": {
+    "batch_1_logo_system": {
+      "status": "complete",
+      "count": 6,
+      "files": [
+        "logo_primary_lockup_horizontal_2k_16x9.png",
+        "logo_secondary_lockup_stacked_2k_1x1.png",
+        "logo_mascot_lockup_owl_compass_2k_4x3.png",
+        "logo_icon_only_compass_rose_2k_1x1.png",
+        "logo_animated_keyframes_compass_rotation_2k_16x9.png",
+        "logo_favicon_set_reference_2k_16x9.png"
+      ]
+    },
+    "batch_2_illustrations": {
+      "status": "complete",
+      "count": 9,
+      "files": [
+        "illust_hero_funding-journey_2k_16x9.png",
+        "illust_onboarding_flow_3panel_2k_4x3.png",
+        "illust_empty_no-opportunities_2k_3x2.png",
+        "illust_empty_no-results_2k_3x2.png",
+        "illust_empty_offline_2k_3x2.png",
+        "illust_empty_first-visit_2k_3x2.png",
+        "illust_empty_error_2k_3x2.png",
+        "illust_empty_success_2k_3x2.png",
+        "illust_success_celebration_2k_1x1.png"
+      ]
+    },
+    "batch_3_icon_family": {
+      "status": "complete",
+      "count": 48,
+      "files": [
+        "icon_nav_chevron-left_1k_1x1.png",
+        "icon_nav_chevron-right_1k_1x1.png",
+        "icon_nav_chevron-up_1k_1x1.png",
+        "icon_nav_chevron-down_1k_1x1.png",
+        "icon_nav_home_1k_1x1.png",
+        "icon_nav_search_1k_1x1.png",
+        "icon_nav_filter_1k_1x1.png",
+        "icon_nav_menu_1k_1x1.png",
+        "icon_actions_add_1k_1x1.png",
+        "icon_actions_edit_1k_1x1.png",
+        "icon_actions_delete_1k_1x1.png",
+        "icon_actions_duplicate_1k_1x1.png",
+        "icon_actions_download_1k_1x1.png",
+        "icon_actions_upload_1k_1x1.png",
+        "icon_actions_share_1k_1x1.png",
+        "icon_actions_copy_1k_1x1.png",
+        "icon_actions_check_1k_1x1.png",
+        "icon_actions_bookmark_1k_1x1.png",
+        "icon_actions_refresh_1k_1x1.png",
+        "icon_actions_print_1k_1x1.png",
+        "icon_status_check-circle_1k_1x1.png",
+        "icon_status_alert-circle_1k_1x1.png",
+        "icon_status_info-circle_1k_1x1.png",
+        "icon_status_clock_1k_1x1.png",
+        "icon_status_calendar_1k_1x1.png",
+        "icon_status_shield_1k_1x1.png",
+        "icon_status_star_1k_1x1.png",
+        "icon_status_flag_1k_1x1.png",
+        "icon_content_globe_1k_1x1.png",
+        "icon_content_university_1k_1x1.png",
+        "icon_content_mortarboard_1k_1x1.png",
+        "icon_content_document_1k_1x1.png",
+        "icon_content_wallet_1k_1x1.png",
+        "icon_content_medal_1k_1x1.png",
+        "icon_content_map-pin_1k_1x1.png",
+        "icon_content_mail_1k_1x1.png",
+        "icon_content_user_1k_1x1.png",
+        "icon_content_settings_1k_1x1.png",
+        "icon_content_bell_1k_1x1.png",
+        "icon_content_help-circle_1k_1x1.png",
+        "icon_scholarship_full-ride_1k_1x1.png",
+        "icon_scholarship_partial_1k_1x1.png",
+        "icon_scholarship_tuition_1k_1x1.png",
+        "icon_scholarship_stipend_1k_1x1.png",
+        "icon_scholarship_deadline_1k_1x1.png",
+        "icon_scholarship_verified_1k_1x1.png",
+        "icon_scholarship_deadline-warning_1k_1x1.png",
+        "icon_scholarship_rolling_1k_1x1.png"
+      ]
+    },
+    "batch_4_mascot_compass": {
+      "status": "complete",
+      "count": 12,
+      "files": [
+        "mascot_owl_neutral-perched_2k_1x1.png",
+        "mascot_owl_neutral-flying_2k_1x1.png",
+        "mascot_owl_neutral-holding-scroll_2k_1x1.png",
+        "mascot_owl_happy-perched_2k_1x1.png",
+        "mascot_owl_happy-flying_2k_1x1.png",
+        "mascot_owl_happy-holding-degree_2k_1x1.png",
+        "mascot_owl_thinking-perched_2k_1x1.png",
+        "mascot_owl_thinking-flying_2k_1x1.png",
+        "mascot_owl_thinking-holding-globe_2k_1x1.png",
+        "mascot_owl_proud-perched_2k_1x1.png",
+        "mascot_owl_proud-flying_2k_1x1.png",
+        "mascot_owl_proud-holding-scroll_2k_1x1.png"
+      ]
+    },
+    "batch_5_pattern_texture": {
+      "status": "complete",
+      "count": 6,
+      "files": [
+        "pattern_grid_teal-lines_2k_1x1.png",
+        "pattern_compass-rose_tiny-repeat_2k_1x1.png",
+        "pattern_diagonal-stripe_gold_2k_1x1.png",
+        "pattern_dotted-map-path_dashed_2k_1x1.png",
+        "pattern_confetti-scatter_celebration_2k_1x1.png",
+        "pattern_paper-texture_subtle-grain_2k_1x1.png"
+      ]
+    }
+  },
+  "summary": {
+    "total_image_assets": 81,
+    "total_generated_this_session": 75,
+    "pre_existing_logo_system": 6,
+    "batches_complete": 5,
+    "batches_pending": 0,
+    "output_dir": "scholarship_web/assets/images/brand/",
+    "all_batches_status": "complete"
+  }
+}
