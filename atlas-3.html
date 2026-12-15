@@ -562,7 +562,7 @@
   </main>
 
   <footer class="foot">
-    <span>Atlas build r13</span>
+    <span>Atlas build r14</span>
     <span class="dot">&middot;</span>
     <span id="generated"></span>
     <span class="dot">&middot;</span>
@@ -1966,23 +1966,29 @@
         if (n === root) { n.hidden = false; return; }
         if (n.kind !== "leaf") n.hidden = n.children.length > 0 && n.children.every(function (c) { return c.hidden; });
       })(root);
+      var srcShown = sources.filter(passesSource).length;
       oppBranch.sub = String(shown);
       fundBranch.sub = String(shown);
-      srcBranch.sub = String(sources.filter(passesSource).length);
+      srcBranch.sub = String(srcShown);
       var ctyVisible = allNodes.filter(function (n) { return n.recordType === "country" && !n.hidden; });
-      ctyBranch.sub = String(ctyVisible.length) + " \u00b7 " +
-        ctyVisible.filter(function (n) {
-          var e = countryMap.get(n.record);
-          return e && e.oppList.some(function (o) { return passes(o) && o.deadlineStatus === "future"; });
-        }).length + " open";
-      root.sub = shown + " opportunities \u00b7 " + sources.length + " sources";
+      var ctyOpen = ctyVisible.filter(function (n) {
+        var e = countryMap.get(n.record);
+        return e && e.oppList.some(function (o) { return passes(o) && o.deadlineStatus === "future"; });
+      }).length;
+      // Self-describing, like the record pills: the bare "14 · 8 open" read as
+      // two unexplained numbers next to a label that only said "Countries".
+      ctyBranch.sub = ctyOpen + " open of " + ctyVisible.length;
+      root.sub = shown + " opportunities \u00b7 " + srcShown + " sources";
+      var hiddenCountries = allNodes.filter(function (n) { return n.recordType === "country" && n.hidden; }).length;
       document.getElementById("filterSummary").textContent =
         shown + " of " + opportunities.length + " opportunities shown" +
         (filters.status === "open" ? " \u00b7 past deadlines hidden" : filters.status === "past" ? " \u00b7 past deadlines only" : "") +
         (filters.funding !== "all" ? " \u00b7 " + (filters.funding === "full" ? "full funding only" : "partial funding only") : "") +
         (filters.sources === "nepal"
           ? " \u00b7 " + sources.filter(function (s) { return s.nepal_eligible === false; }).length + " sources not open to Nepal hidden"
-          : "");
+          : "") +
+        (hiddenCountries ? " \u00b7 " + hiddenCountries + (hiddenCountries === 1 ? " country" : " countries") + " with no matching opportunity hidden" : "");
+      updateStatline();
       if (selected) {
         if (selected.hidden) closeInspector();
         else buildInspector(selected);
@@ -2069,16 +2075,24 @@
         '<i class="dotk" style="background:' + TONE.pending + ';margin-left:8px"></i>date pending' +
         '<i class="dotk" style="background:' + TONE.past + ';margin-left:8px"></i>closed</span>';
 
-      var openNow = opportunities.filter(function (o) { return o.deadlineStatus === "future"; }).length;
-      var nepalYes = sources.filter(function (s) { return s.nepal_eligible === true; }).length;
-      document.getElementById("statline").innerHTML =
-        "<b>" + opportunities.length + "</b> opportunities (" + openNow + " open now) \u00b7 " +
-        "<b>" + sources.length + "</b> sources (" + nepalYes + " Nepal-eligible) \u00b7 " +
-        "<b>" + countryMap.size + "</b> countries \u00b7 <b>" + gaps.length + "</b> coverage gaps";
-
       document.getElementById("generated").textContent = srcPayload.generatedAt
         ? "Sources synced " + srcPayload.generatedAt.replace("T", " ")
         : "Sources registry not loaded";
+    }
+
+    // The header is part of the view, not a fixed caption: it has to agree with
+    // the map below it, otherwise the two most prominent numbers on the page
+    // contradict each other. It is re-rendered on every filter change.
+    function updateStatline() {
+      var shownOpps = opportunities.filter(passes);
+      var openNow = shownOpps.filter(function (o) { return o.deadlineStatus === "future"; }).length;
+      var shownSources = sources.filter(passesSource);
+      var nepalYes = shownSources.filter(function (s) { return s.nepal_eligible === true; }).length;
+      var shownCountries = allNodes.filter(function (n) { return n.recordType === "country" && !n.hidden; }).length;
+      document.getElementById("statline").innerHTML =
+        "<b>" + shownOpps.length + "</b> opportunities (" + openNow + " open now) \u00b7 " +
+        "<b>" + shownSources.length + "</b> sources (" + nepalYes + " Nepal-eligible) \u00b7 " +
+        "<b>" + shownCountries + "</b> countries \u00b7 <b>" + gaps.length + "</b> coverage gaps";
     }
 
     // ----------------------------------------------------------------- init

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Journal — My Scholarship Journal</title>
+  <title>Admin - My Scholarship Journal</title>
   <meta name="description" content="My private research notebook for tracking scholarship applications. Local-first, no account needed.">
   <meta name="theme-color" content="#0f766e">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: https:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; img-src 'self' data: https:; connect-src 'self' https:;">
@@ -16,10 +16,10 @@
 </head>
 <body>
   <div id="root" class="app-layout">
-    <div id="root-loading" style="position:fixed;inset:0;background:#fdfbf7;display:flex;align-items:center;justify-content:center;z-index:1000;">
-      <div style="width:48px;height:48px;border:2px solid #c47f3e;border-top-color:#1a1a2e;border-radius:50%;animation:spin .8s linear infinite;"></div>
+    <div id="root-loading" style="position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:1000;">
+      <div style="width:48px;height:48px;border:2px solid var(--primary-light);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;"></div>
     </div>
-    <div id="error-display" style="color:#1a1a2e;background:#ffe6e6;padding:16px;border-radius:6px;border:1px solid #c47f3e;margin-top:16px;font-family:'Inter',sans-serif;font-size:13px;white-space:pre-wrap;display:none;"></div>
+    <div id="error-display" style="color:var(--error-color);background:var(--error-light);padding:16px;border-radius:6px;border:1px solid var(--error-color);margin-top:16px;font-family:'Inter',sans-serif;font-size:13px;white-space:pre-wrap;display:none;"></div>
   </div>
 
   <!-- Embedded data -->

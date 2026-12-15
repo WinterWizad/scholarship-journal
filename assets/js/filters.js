@@ -142,7 +142,10 @@ const Filters = (function() {
     function onChange(fn) {
         listeners.push(fn);
         fn(state);
-        return () => { listeners = listeners.filter(f => f !== fn); };
+        return () => {
+            const i = listeners.indexOf(fn);
+            if (i !== -1) listeners.splice(i, 1);
+        };
     }
 
     // Initialize from URL on load

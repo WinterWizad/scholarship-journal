@@ -57,9 +57,13 @@ const Router = (function() {
         if (window.__hideLoadingFallback) {
             window.__hideLoadingFallback();
         }
-        // Clear previous content (keep the loading fallback element itself hidden)
-        while (rootEl.firstChild) {
-            rootEl.removeChild(rootEl.firstChild);
+        // Clear previous content only before the first React mount: once the
+        // root owns the container, React must be the only one touching its DOM
+        // (removing its nodes by hand breaks the tree on the next render).
+        if (!rootEl.__reactRoot) {
+            while (rootEl.firstChild) {
+                rootEl.removeChild(rootEl.firstChild);
+            }
         }
         if (result && window.ReactDOM) {
             // Reuse one React root per container: createRoot() must not be
