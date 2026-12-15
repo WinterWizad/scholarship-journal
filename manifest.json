@@ -2,7 +2,7 @@
   "name": "My Scholarship Journal",
   "short_name": "My Journal",
   "description": "My private research notebook for tracking scholarship applications. Local-first, no account needed.",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#fdfbf7",
   "theme_color": "#4338ca",

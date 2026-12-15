@@ -290,14 +290,18 @@ const App = (function() {
                         const expanded = expandedDay === dateStr;
                         const shown = expanded ? dayOpps : dayOpps.slice(0, 2);
                         const hidden = dayOpps.length - shown.length;
+                        const openDay = () => {
+                            if (!dayOpps.length) handleAdd(dateStr);
+                            else setExpandedDay(expanded ? null : dateStr);
+                        };
                         return h('div', {
                             key: i,
                             className: `month-day${inMonth ? '' : ' is-outside'}${isToday ? ' is-today' : ''}${dayOpps.length ? ' has-notes' : ''}${expanded ? ' is-expanded' : ''}`,
                             role: 'button',
                             tabIndex: 0,
-                            'aria-label': `${formatLongDate(d)}, ${dayOpps.length} deadline${dayOpps.length === 1 ? '' : 's'}. Open to add one.`,
-                            onClick: () => handleAdd(dateStr),
-                            onKeyDown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleAdd(dateStr); } }
+                            'aria-label': `${formatLongDate(d)}, ${dayOpps.length} deadline${dayOpps.length === 1 ? '' : 's'}. ${dayOpps.length ? 'Open to show them.' : 'Open to add one.'}`,
+                            onClick: openDay,
+                            onKeyDown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDay(); } }
                         }, [
                             h('span', { className: 'month-day-number' }, d.getDate()),
                             ...(inMonth ? shown.map(opp => h('span', {
@@ -305,6 +309,7 @@ const App = (function() {
                                 className: 'month-chip',
                                 role: 'button',
                                 tabIndex: 0,
+                                title: opp.title,
                                 onClick: e => { e.stopPropagation(); handleEdit(opp); },
                                 onKeyDown: e => {
                                     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); handleEdit(opp); }
@@ -318,7 +323,16 @@ const App = (function() {
                                 onKeyDown: e => {
                                     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); setExpandedDay(dateStr); }
                                 }
-                            }, `+${hidden}`)
+                            }, `+${hidden}`),
+                            expanded && h('span', {
+                                className: 'month-add',
+                                role: 'button',
+                                tabIndex: 0,
+                                onClick: e => { e.stopPropagation(); handleAdd(dateStr); },
+                                onKeyDown: e => {
+                                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); handleAdd(dateStr); }
+                                }
+                            }, '+ Add')
                         ]);
                     }))
                 ]),
@@ -502,6 +516,7 @@ const App = (function() {
         ]);
 
         function formatHumanDate(d) {
+            if (!(d instanceof Date) || isNaN(d)) return '';
             const name = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()];
             return `${name} ${d.getDate()}, ${d.getFullYear()}`;
         }

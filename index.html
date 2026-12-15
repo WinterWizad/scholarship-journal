@@ -14,7 +14,15 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logo_icon_compass_20261031_1842.png">
   <link rel="icon" type="image/png" sizes="16x16" href="assets/images/logo_icon_compass_20261031_1842.png">
   <link rel="apple-touch-icon" href="assets/images/logo_stacked_20261031_1843.png">
-  <link rel="manifest" href="manifest.json">
+  <script>
+    // The manifest is only fetchable over http(s); skip it on file:// so the console stays clean.
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = 'manifest.json';
+      document.head.appendChild(link);
+    }
+  </script>
 </head>
 <body>
   <div id="root" class="app-layout">
