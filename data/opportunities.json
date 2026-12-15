@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "lastUpdated": "2026-12-15T16:58:28.994652",
+  "lastUpdated": "2026-12-15T17:02:22.863263",
   "opportunities": [
     {
       "id": "erasmus-mundus-ulb-led-consortium-data-engineering-and-artificial-intelligence-deai-joint-master",
@@ -37,7 +37,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-15T16:58:28.968919"
+      "updatedAt": "2026-12-15T17:02:22.667458"
     },
     {
       "id": "tempus-public-foundation-hungary-stipendium-hungaricum-scholarship",
@@ -73,7 +73,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-12-15",
-      "updatedAt": "2026-12-15T16:58:28.994652"
+      "updatedAt": "2026-12-15T17:02:22.863263"
     },
     {
       "id": "vu-amsterdam-vu-fellowship-programme-vufp",
@@ -110,7 +110,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-11-08",
-      "updatedAt": "2026-12-15T16:58:28.983937"
+      "updatedAt": "2026-12-15T17:02:22.773352"
     },
     {
       "id": "erasmus-mundus-tallinn-university-led-consortium-artificial-intelligence-for-sustainable-societies-aiss",
@@ -145,7 +145,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-12-15",
-      "updatedAt": "2026-12-15T16:58:28.987635"
+      "updatedAt": "2026-12-15T17:02:22.807085"
     },
     {
       "id": "erasmus-mundus-upf-led-consortium-erasmus-mundus-joint-master-in-artificial-intelligence-emai",
@@ -181,7 +181,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-12-15",
-      "updatedAt": "2026-12-15T16:58:28.989655"
+      "updatedAt": "2026-12-15T17:02:22.824389"
     },
     {
       "id": "kaist-kaist-scholarship-for-international-graduate-students",
@@ -202,6 +202,7 @@
       "tags": [
         "ai",
         "computer",
+        "stem",
         "south korea",
         "full"
       ],
@@ -217,7 +218,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-15T16:58:28.973937"
+      "updatedAt": "2026-12-15T17:02:22.705884"
     },
     {
       "id": "university-of-twente-university-of-twente-scholarship-uts",
@@ -255,7 +256,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-26",
-      "updatedAt": "2026-12-15T16:58:28.965927"
+      "updatedAt": "2026-12-15T17:02:22.654213"
     },
     {
       "id": "eth-zurich-excellence-scholarship-opportunity-programme-esop",
@@ -290,7 +291,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-26",
-      "updatedAt": "2026-12-15T16:58:28.963155"
+      "updatedAt": "2026-12-15T17:02:22.636132"
     },
     {
       "id": "east-west-center-graduate-degree-fellowship",
@@ -326,7 +327,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-26",
-      "updatedAt": "2026-12-15T16:58:28.962156"
+      "updatedAt": "2026-12-15T17:02:22.623003"
     },
     {
       "id": "university-of-groningen-eric-bleumink-fellowship",
@@ -362,7 +363,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-15T16:58:28.980957"
+      "updatedAt": "2026-12-15T17:02:22.759047"
     },
     {
       "id": "university-of-cambridge-gates-cambridge-scholarship",
@@ -398,7 +399,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-15T16:58:28.979940"
+      "updatedAt": "2026-12-15T17:02:22.745882"
     },
     {
       "id": "government-of-ireland-hea-government-of-ireland-international-education-scholarship",
@@ -433,7 +434,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-15T16:58:28.970943"
+      "updatedAt": "2026-12-15T17:02:22.680548"
     },
     {
       "id": "government-of-japan-mext-mext-scholarship-research-student-master-s-route",
@@ -468,7 +469,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-15T16:58:28.972939"
+      "updatedAt": "2026-12-15T17:02:22.691285"
     },
     {
       "id": "mcgill-university-mccall-macbain-scholarship",
@@ -503,7 +504,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-15T16:58:28.975940"
+      "updatedAt": "2026-12-15T17:02:22.718162"
     },
     {
       "id": "uk-government-nine-uk-universities-sparck-ai-scholarship",
@@ -540,7 +541,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-15T16:58:28.977935"
+      "updatedAt": "2026-12-15T17:02:22.732311"
     },
     {
       "id": "chinese-embassy-in-nepal-china-scholarship-council-chinese-government-scholarship-bilateral-program",
@@ -575,7 +576,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-12-15",
-      "updatedAt": "2026-12-15T16:58:28.986003"
+      "updatedAt": "2026-12-15T17:02:22.786981"
     },
     {
       "id": "government-of-korea-niied-global-korea-scholarship-gks-graduate",
@@ -610,7 +611,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-12-15",
-      "updatedAt": "2026-12-15T16:58:28.991655"
+      "updatedAt": "2026-12-15T17:02:22.840102"
     },
     {
       "id": "government-of-turkiye-ytb-turkiye-scholarships-turkiye-burslari",
@@ -646,7 +647,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-12-15",
-      "updatedAt": "2026-12-15T16:58:28.993655"
+      "updatedAt": "2026-12-15T17:02:22.852694"
     }
   ]
 }
