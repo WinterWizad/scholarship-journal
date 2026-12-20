@@ -1,7 +1,44 @@
 {
   "version": "1.0",
-  "lastUpdated": "2026-12-19T13:16:32.518545",
+  "lastUpdated": "2026-12-20T11:41:50.449984",
   "opportunities": [
+    {
+      "id": "kaust-king-abdullah-university-kaust-fellowship-master-s-fall-2027",
+      "slug": "kaust-fellowship-master-s-fall-2027",
+      "provider": "KAUST (King Abdullah University)",
+      "title": "KAUST Fellowship - Master's (Fall 2027)",
+      "country": "Saudi Arabia",
+      "level": "master",
+      "fundingPercent": 100,
+      "fundingType": "full",
+      "coverage": "- Full tuition + monthly stipend + base accommodation + health insurance + relocation support (USD 70-80k/yr value)",
+      "deadline": "2027-01-03",
+      "deadlineHuman": "January 3, 2027",
+      "deadlineStatus": "future",
+      "url": "https://admissions.kaust.edu.sa/how-to-apply/admission-timelines",
+      "summary": "Direct master's/PhD admission with the KAUST Fellowship. Fall 2027 round 2 closes Jan 3, 2027; decisions by Mar 17; semester starts Aug 29, 2027.",
+      "eligibility": "Bachelor's degree in a relevant STEM field; English proficiency; open to international applicants. Fellowship includes housing on campus.",
+      "tags": [
+        "ai",
+        "computer",
+        "stem",
+        "saudi arabia",
+        "full"
+      ],
+      "universities": [
+        "KAUST (King Abdullah University)"
+      ],
+      "fields": [],
+      "confidence": 0.9,
+      "failureMode": null,
+      "source": "agent-sweep",
+      "verifiedAt": "2026-12-20",
+      "notes": "",
+      "documents": [],
+      "tasks": [],
+      "createdAt": "2026-12-20",
+      "updatedAt": "2026-12-20T11:41:50.449984"
+    },
     {
       "id": "erasmus-mundus-ulb-led-consortium-data-engineering-and-artificial-intelligence-deai-joint-master",
       "slug": "data-engineering-and-artificial-intelligence-deai-joint-master",
@@ -37,7 +74,44 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-19T13:16:32.297184"
+      "updatedAt": "2026-12-20T11:41:50.401721"
+    },
+    {
+      "id": "erasmus-mundus-ediss-consortium-engineering-of-data-intensive-intelligent-software-systems-ediss",
+      "slug": "engineering-of-data-intensive-intelligent-software-systems-ediss",
+      "provider": "Erasmus Mundus (EDISS consortium)",
+      "title": "Engineering of Data-intensive Intelligent Software Systems (EDISS)",
+      "country": "Finland / Sweden",
+      "level": "master",
+      "fundingPercent": 100,
+      "fundingType": "full",
+      "coverage": "- Erasmus Mundus scholarship (EMJM): participation costs plus monthly allowance",
+      "deadline": "2027-01-12",
+      "deadlineHuman": "January 12, 2027",
+      "deadlineStatus": "future",
+      "url": "https://www.master-ediss.eu/admission/",
+      "summary": "Erasmus Mundus joint master on engineering data-intensive intelligent software systems. The EM scholarship round for the 7th intake runs Nov 16, 2026 to Jan 12, 2027 (15:00 Helsinki); enclosures can be updated until Jan 19.",
+      "eligibility": "Bachelor's degree; CS, software engineering or applied math coursework expected. TOEFL or IELTS required - an English-medium bachelor's does not exempt applicants from Nepal. Separate rounds later for tuition-fee waiver and self-funded places.",
+      "tags": [
+        "ai",
+        "data",
+        "stem",
+        "finland / sweden",
+        "full"
+      ],
+      "universities": [
+        "Erasmus Mundus (EDISS consortium)"
+      ],
+      "fields": [],
+      "confidence": 0.9,
+      "failureMode": null,
+      "source": "agent-sweep",
+      "verifiedAt": "2026-12-20",
+      "notes": "",
+      "documents": [],
+      "tasks": [],
+      "createdAt": "2026-12-20",
+      "updatedAt": "2026-12-20T11:41:50.416258"
     },
     {
       "id": "tempus-public-foundation-hungary-stipendium-hungaricum-scholarship",
@@ -73,7 +147,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-12-15",
-      "updatedAt": "2026-12-19T13:16:32.498020"
+      "updatedAt": "2026-12-20T11:41:50.414247"
     },
     {
       "id": "vu-amsterdam-vu-fellowship-programme-vufp",
@@ -110,7 +184,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-11-08",
-      "updatedAt": "2026-12-19T13:16:32.404827"
+      "updatedAt": "2026-12-20T11:41:50.408722"
     },
     {
       "id": "erasmus-mundus-tallinn-university-led-consortium-artificial-intelligence-for-sustainable-societies-aiss",
@@ -145,7 +219,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-12-15",
-      "updatedAt": "2026-12-19T13:16:32.434349"
+      "updatedAt": "2026-12-20T11:41:50.410719"
     },
     {
       "id": "erasmus-mundus-upf-led-consortium-erasmus-mundus-joint-master-in-artificial-intelligence-emai",
@@ -181,7 +255,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-12-15",
-      "updatedAt": "2026-12-19T13:16:32.452446"
+      "updatedAt": "2026-12-20T11:41:50.411721"
     },
     {
       "id": "erasmus-mundus-ppke-led-consortium-artificial-intelligence-for-image-processing-and-computer-vision-ipcvai",
@@ -217,7 +291,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-12-19",
-      "updatedAt": "2026-12-19T13:16:32.518545"
+      "updatedAt": "2026-12-20T11:41:50.415257"
     },
     {
       "id": "kaist-kaist-scholarship-for-international-graduate-students",
@@ -254,7 +328,42 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-19T13:16:32.332706"
+      "updatedAt": "2026-12-20T11:41:50.404722"
+    },
+    {
+      "id": "erasmus-mundus-udg-led-consortium-erasmus-mundus-joint-master-in-medical-image-analysis-maia",
+      "slug": "erasmus-mundus-joint-master-in-medical-image-analysis-maia",
+      "provider": "Erasmus Mundus (UdG-led consortium)",
+      "title": "Erasmus Mundus Joint Master in Medical Image Analysis (MAIA)",
+      "country": "Spain / France / Italy",
+      "level": "master",
+      "fundingPercent": 100,
+      "fundingType": "full",
+      "coverage": "- Erasmus Mundus scholarship covering tuition and living costs (see official page)",
+      "deadline": "2027-02-19",
+      "deadlineHuman": "February 19, 2027",
+      "deadlineStatus": "future",
+      "url": "https://maiamaster.org/admission/",
+      "summary": "Erasmus Mundus Joint Master in Medical Image Analysis across Girona, Bourgogne and Cassino. The Erasmus+ scholarship round opened Nov 24, 2026 and closes Feb 19, 2027; award notification Apr 12.",
+      "eligibility": "Open to all nationalities. Engineering/science bachelor's; final-year students may apply with a certificate of enrolment. Proof of English proficiency required. Two referees.",
+      "tags": [
+        "ai",
+        "spain / france / italy",
+        "full"
+      ],
+      "universities": [
+        "Erasmus Mundus (UdG-led consortium)"
+      ],
+      "fields": [],
+      "confidence": 0.9,
+      "failureMode": null,
+      "source": "agent-sweep",
+      "verifiedAt": "2026-12-20",
+      "notes": "",
+      "documents": [],
+      "tasks": [],
+      "createdAt": "2026-12-20",
+      "updatedAt": "2026-12-20T11:41:50.417257"
     },
     {
       "id": "university-of-twente-university-of-twente-scholarship-uts",
@@ -292,7 +401,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-26",
-      "updatedAt": "2026-12-19T13:16:32.295158"
+      "updatedAt": "2026-12-20T11:41:50.400720"
     },
     {
       "id": "eth-zurich-excellence-scholarship-opportunity-programme-esop",
@@ -327,7 +436,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-26",
-      "updatedAt": "2026-12-19T13:16:32.277642"
+      "updatedAt": "2026-12-20T11:41:50.399722"
     },
     {
       "id": "east-west-center-graduate-degree-fellowship",
@@ -363,7 +472,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-26",
-      "updatedAt": "2026-12-19T13:16:32.259587"
+      "updatedAt": "2026-12-20T11:41:50.398715"
     },
     {
       "id": "university-of-groningen-eric-bleumink-fellowship",
@@ -399,7 +508,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-19T13:16:32.391820"
+      "updatedAt": "2026-12-20T11:41:50.407726"
     },
     {
       "id": "university-of-cambridge-gates-cambridge-scholarship",
@@ -435,7 +544,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-19T13:16:32.377293"
+      "updatedAt": "2026-12-20T11:41:50.406722"
     },
     {
       "id": "government-of-ireland-hea-government-of-ireland-international-education-scholarship",
@@ -470,7 +579,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-19T13:16:32.314691"
+      "updatedAt": "2026-12-20T11:41:50.402726"
     },
     {
       "id": "government-of-japan-mext-mext-scholarship-research-student-master-s-route",
@@ -505,7 +614,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-19T13:16:32.331707"
+      "updatedAt": "2026-12-20T11:41:50.403728"
     },
     {
       "id": "mcgill-university-mccall-macbain-scholarship",
@@ -540,7 +649,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-19T13:16:32.348222"
+      "updatedAt": "2026-12-20T11:41:50.404722"
     },
     {
       "id": "uk-government-nine-uk-universities-sparck-ai-scholarship",
@@ -577,7 +686,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-10-31",
-      "updatedAt": "2026-12-19T13:16:32.363263"
+      "updatedAt": "2026-12-20T11:41:50.405723"
     },
     {
       "id": "chinese-embassy-in-nepal-china-scholarship-council-chinese-government-scholarship-bilateral-program",
@@ -612,7 +721,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-12-15",
-      "updatedAt": "2026-12-19T13:16:32.417342"
+      "updatedAt": "2026-12-20T11:41:50.409722"
     },
     {
       "id": "government-of-korea-niied-global-korea-scholarship-gks-graduate",
@@ -647,7 +756,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-12-15",
-      "updatedAt": "2026-12-19T13:16:32.465488"
+      "updatedAt": "2026-12-20T11:41:50.411721"
     },
     {
       "id": "government-of-turkiye-ytb-turkiye-scholarships-turkiye-burslari",
@@ -683,7 +792,7 @@
       "documents": [],
       "tasks": [],
       "createdAt": "2026-12-15",
-      "updatedAt": "2026-12-19T13:16:32.479495"
+      "updatedAt": "2026-12-20T11:41:50.413233"
     }
   ]
 }
