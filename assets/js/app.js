@@ -773,19 +773,26 @@ const App = (function() {
                 ]) : h('div', { className: 'card-list' }, displayed.map(opp => {
                     const st = UI.deadlineState(opp);
                     const tier = UI.valueTier(opp);
+                    const dt = opp.deadline ? new Date(opp.deadline + 'T00:00:00') : null;
+                    const mon = dt ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][dt.getMonth()] : '--';
+                    const day = dt ? dt.getDate() : '';
                     return h('article', { className: `card-item is-${st.key}`, key: opp.id }, [
-                        h('h4', {}, h('a', { href: `#/detail/${opp.slug}`, className: 'card-link' }, opp.title)),
-                        h('p', { className: 'card-provider' }, opp.provider),
+                        h('div', { className: 'card-head' }, [
+                            h('span', { className: 'card-date', 'aria-hidden': 'true' }, [
+                                h('span', { className: 'card-date-month' }, mon),
+                                h('span', { className: 'card-date-day' }, day)
+                            ]),
+                            h('div', { className: 'card-head-main' }, [
+                                h('h4', {}, h('a', { href: `#/detail/${opp.slug}`, className: 'card-link' }, opp.title)),
+                                h('p', { className: 'card-provider' }, [opp.provider, opp.country].filter(Boolean).join(' · '))
+                            ])
+                        ]),
                         h('div', { className: 'card-meta' }, [
-                            h('span', { className: 'tag tag-country' }, opp.country),
                             h('span', { className: `tag tag-deadline-${st.key}` }, st.label),
                             h('span', { className: `tag tag-value-${tier.key}` }, tier.label),
                             opp.applicationStatus && opp.applicationStatus !== 'saved' &&
                                 h('span', { className: `tag tag-status-${opp.applicationStatus}` }, opp.applicationStatus.replace(/-/g, ' '))
-                        ]),
-                        opp.deadline && h('p', { className: 'card-deadline' }, `Deadline ${opp.deadlineHuman || opp.deadline}`),
-                        h('p', { className: 'card-summary' }, opp.summary?.slice(0, 140) + '...'),
-                        h('span', { className: 'card-open-hint', 'aria-hidden': 'true' }, 'View details →')
+                        ])
                     ]);
                 }))
             ]),

@@ -1919,6 +1919,42 @@ h2 {
 .card-item:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .card-open-hint { font-size: var(--text-body-sm); font-weight: 600; color: var(--accent); }
 
+/* Opportunity card: a date block anchors the eye, the rest is quiet */
+.card-head { display: flex; gap: var(--space-3); align-items: flex-start; }
+.card-date {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    padding: var(--space-2) var(--space-1);
+    border-radius: var(--border-radius);
+    background: var(--surface);
+    line-height: 1;
+    gap: 2px;
+}
+.card-date-month { font-size: var(--text-caption); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.card-date-day { font-family: var(--font-diary); font-size: 24px; font-weight: 700; color: var(--ink); }
+.card-item.is-urgent .card-date { background: var(--error-light); }
+.card-item.is-urgent .card-date-month,
+.card-item.is-urgent .card-date-day { color: var(--error-color); }
+.card-item.is-soon .card-date { background: var(--warning-light); }
+.card-item.is-soon .card-date-month,
+.card-item.is-soon .card-date-day { color: var(--warning-color); }
+.card-head-main { min-width: 0; flex: 1; }
+.card-head-main h4 {
+    margin: 0 0 2px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.card-item .card-meta { margin: 0; }
+
+/* Android everywhere: no gray tap flash, our own press states instead */
+html { -webkit-tap-highlight-color: transparent; }
+
 /* Touch feedback instead of hover-only affordances */
 @media (hover: none) {
     .btn:active { transform: translateY(1px); }
