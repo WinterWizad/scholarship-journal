@@ -851,19 +851,23 @@ const App = (function() {
         const [opp, setOpp] = React.useState(null);
         const slug = params?.slug;
 
+        // Always stay subscribed so notes/tasks edits re-render immediately.
         React.useEffect(() => {
-            const found = DataStore.getBySlug(slug);
-            setOpp(found);
-            if (!found) {
-                const unsub = DataStore.onChange(d => {
-                    const found = d?.opportunities?.find(o => o.slug === slug);
-                    if (found) setOpp(found);
-                });
-                return unsub;
-            }
+            const sync = d => {
+                const found = d?.opportunities?.find(o => o.slug === slug);
+                if (found) setOpp(found);
+            };
+            setOpp(DataStore.getBySlug(slug) || null);
+            const unsub = DataStore.onChange(sync);
+            return unsub;
         }, [slug]);
 
-        const [activeTab, setActiveTab] = React.useState('detail-notes');
+        const [activeTab, setActiveTab] = React.useState('detail-requirements');
+        const [notesValue, setNotesValue] = React.useState('');
+        const [notesSaved, setNotesSaved] = React.useState(false);
+        const [newTask, setNewTask] = React.useState('');
+
+        React.useEffect(() => { setNotesValue(opp?.notes || ''); }, [opp?.id]);
 
         // Keep the section tabs honest: the highlighted tab follows the section
         // actually on screen while reading, not just the last one clicked.
@@ -872,7 +876,7 @@ const App = (function() {
             const obs = new IntersectionObserver(entries => {
                 entries.forEach(en => { if (en.isIntersecting) setActiveTab(en.target.id); });
             }, { rootMargin: '-20% 0px -65% 0px' });
-            ['detail-notes', 'detail-requirements', 'detail-tasks', 'detail-history'].forEach(id => {
+            ['detail-requirements', 'detail-notes', 'detail-tasks', 'detail-history'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) obs.observe(el);
             });
@@ -895,26 +899,68 @@ const App = (function() {
         const st = UI.deadlineState(opp);
         const tier = UI.valueTier(opp);
 
+        const saveNotes = () => {
+            DataStore.update(opp.id, { notes: notesValue });
+            setNotesSaved(true);
+            setTimeout(() => setNotesSaved(false), 1600);
+        };
+
+        const addTask = () => {
+            const text = newTask.trim();
+            if (!text) return;
+            DataStore.update(opp.id, { tasks: [...(opp.tasks || []), { text, done: false }] });
+            setNewTask('');
+        };
+
+        const glance = [
+            ['Deadline', opp.deadlineHuman || opp.deadline || 'No deadline'],
+            ['Funding', `${opp.fundingPercent}%${opp.fundingType ? ' ' + opp.fundingType : ''}`],
+            ['Level', opp.level || 'master'],
+            ['Country', opp.country || '-'],
+            ['Verified', opp.verifiedAt || '-'],
+            ['Confidence', `${Math.round((opp.confidence || 1) * 100)}%`]
+        ];
+
         return h('div', { className: 'page detail' }, [
-            h('div', { className: 'detail-header' }, [
-                h('div', { className: 'detail-heading' }, [
-                    h('a', { href: '#/list', className: 'detail-back' }, '‹ Opportunities'),
-                    h('h1', {}, opp.title),
-                    h('p', { className: 'detail-provider' }, opp.provider),
-                    h('div', { className: 'detail-badges' }, [
-                        h('span', { className: `tag tag-value-${tier.key}` }, tier.label),
-                        h('span', { className: `tag tag-deadline-${st.key}` }, st.label),
-                        h('span', { className: 'tag tag-country' }, opp.country)
-                    ])
+            h('div', { className: `detail-hero is-${st.key}` }, [
+                h('a', { href: '#/list', className: 'detail-back' }, '‹ Opportunities'),
+                h('h1', { className: 'detail-title' }, opp.title),
+                h('p', { className: 'detail-provider' }, opp.provider),
+                h('div', { className: 'detail-badges' }, [
+                    h('span', { className: `tag tag-deadline-${st.key}` }, st.label),
+                    h('span', { className: `tag tag-value-${tier.key}` }, tier.label),
+                    opp.country && h('span', { className: 'tag tag-country' }, opp.country)
                 ]),
-                h('a', { href: opp.url, target: '_blank', className: 'btn btn-primary' }, 'Open Official Page')
+                h('p', { className: 'detail-countdown' },
+                    st.days === null ? 'No deadline recorded'
+                        : st.days < 0 ? [h('strong', { key: 'n' }, String(Math.abs(st.days))), ' days ago']
+                        : st.days === 0 ? [h('strong', { key: 'n' }, 'Today'), ' is the last day']
+                        : [h('strong', { key: 'n' }, String(st.days)), st.days === 1 ? ' day left' : ' days left']),
+                h('div', { className: 'detail-cta' }, [
+                    opp.url && h('a', { href: opp.url, target: '_blank', rel: 'noopener', className: 'btn btn-primary' }, 'Apply on official page'),
+                    h('a', { href: '#/list', className: 'btn btn-secondary' }, 'Back to opportunities')
+                ])
             ]),
 
             st.key === 'passed' && h('div', { className: 'alert alert-warning', role: 'status' },
                 `This opportunity closed ${Math.abs(st.days)} days ago. Check the official page for the next cycle.`),
 
+            h('dl', { className: 'glance-grid' }, glance.map(([k, v]) =>
+                h('div', { className: 'glance-item', key: k }, [h('dt', {}, k), h('dd', {}, String(v))])
+            )),
+
+            opp.summary && h('section', { className: 'detail-block' }, [
+                h('h2', {}, 'Summary'),
+                h('p', {}, opp.summary)
+            ]),
+
+            opp.coverage && h('section', { className: 'detail-block' }, [
+                h('h2', {}, "What's covered"),
+                h('p', {}, opp.coverage)
+            ]),
+
             h('div', { className: 'tabs-wrap', role: 'tablist', 'aria-label': 'Sections' }, [
-                [['detail-notes', 'My Notes'], ['detail-requirements', 'Requirements'], ['detail-tasks', 'Tasks'], ['detail-history', 'History']].map(([id, label]) =>
+                [['detail-requirements', 'Eligibility'], ['detail-notes', 'My notes'], ['detail-tasks', 'Tasks'], ['detail-history', 'History']].map(([id, label]) =>
                     h('button', {
                         key: id,
                         className: `tab-btn${activeTab === id ? ' active' : ''}`,
@@ -925,23 +971,45 @@ const App = (function() {
                 )
             ]),
 
-            h('div', { className: 'section', id: 'detail-notes' }, [
-                h('h2', {}, 'My Notes'),
-                h('textarea', { className: 'detail-textarea', defaultValue: opp.notes || '', rows: 6, placeholder: 'What do I think about this opportunity?', onBlur: e => DataStore.update(opp.id, { notes: e.target.value }) })
+            h('section', { className: 'detail-block', id: 'detail-notes' }, [
+                h('h2', {}, 'My notes'),
+                h('textarea', {
+                    className: 'detail-textarea',
+                    value: notesValue,
+                    onChange: e => setNotesValue(e.target.value),
+                    rows: 6,
+                    placeholder: 'What do I think about this opportunity?'
+                }),
+                h('div', { className: 'detail-block-actions' }, [
+                    notesSaved && h('span', { className: 'saved-note', role: 'status' }, 'Saved'),
+                    h('button', { className: 'btn btn-primary btn-sm', onClick: saveNotes }, 'Save notes')
+                ])
             ]),
 
-            h('div', { className: 'section', id: 'detail-requirements' }, [
-                h('h2', {}, 'Requirements'),
-                h('p', { className: 'card-provider' }, opp.eligibility || 'Not specified.')
+            h('section', { className: 'detail-block', id: 'detail-requirements' }, [
+                h('h2', {}, 'Eligibility'),
+                h('p', { className: 'detail-prose' }, opp.eligibility || 'Not specified on record. Check the official page.')
             ]),
 
-            h('div', { className: 'section', id: 'detail-tasks' }, [
+            h('section', { className: 'detail-block', id: 'detail-tasks' }, [
                 h('h2', {}, 'Tasks'),
-                h('ul', { className: 'task-list' }, (opp.tasks || []).map((task, i) => h('li', { key: i, style: { display: 'flex', alignItems: 'center', gap: 'var(--space-2)' } }, [
-                    h('input', { type: 'checkbox', checked: task.done, onChange: e => { const updated = [...opp.tasks]; updated[i] = {...updated[i], done: e.target.checked}; DataStore.update(opp.id, { tasks: updated }); } }),
-                    h('span', { style: { textDecoration: task.done ? 'line-through' : 'none', flex: 1 } }, task.text),
-                    task.dueDate && h('span', { className: 'task-due' }, `Due: ${UI.formatDaysUntil(task.dueDate)}`)
-                ])))
+                (opp.tasks || []).length
+                    ? h('ul', { className: 'task-list' }, opp.tasks.map((task, i) => h('li', { key: i }, [
+                        h('input', { type: 'checkbox', checked: task.done, onChange: e => { const updated = [...opp.tasks]; updated[i] = { ...updated[i], done: e.target.checked }; DataStore.update(opp.id, { tasks: updated }); } }),
+                        h('span', { className: 'task-text', style: { textDecoration: task.done ? 'line-through' : 'none' } }, task.text),
+                        task.dueDate && h('span', { className: 'task-due' }, `Due: ${UI.formatDaysUntil(task.dueDate)}`)
+                    ])))
+                    : h('p', { className: 'detail-muted' }, 'No tasks yet. Add the first step below.'),
+                h('div', { className: 'task-add-row' }, [
+                    h('input', {
+                        className: 'task-add-input',
+                        value: newTask,
+                        placeholder: 'Add a task, e.g. request transcript',
+                        onChange: e => setNewTask(e.target.value),
+                        onKeyDown: e => { if (e.key === 'Enter') addTask(); }
+                    }),
+                    h('button', { className: 'btn btn-secondary btn-sm', onClick: addTask }, 'Add')
+                ])
             ]),
 
             h('div', { className: 'section', id: 'detail-history' }, [

@@ -2017,6 +2017,89 @@ h2 {
     .list-row-actions { justify-content: flex-end; }
 }
 
+/* ===== OPPORTUNITY DETAIL - MOBILE-FIRST HIERARCHY (2026-12-20) ===== */
+/* One hero (what it is + how long you have + what to do), then facts,
+   then readable prose, then your working sections. */
+
+.detail-hero {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color-light);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-4);
+    margin-bottom: var(--space-4);
+}
+.detail-hero.is-urgent { border-color: var(--error-color); background: var(--error-light); }
+.detail-hero.is-soon { border-color: var(--warning-color); }
+.detail-hero .detail-title {
+    margin: var(--space-2) 0 var(--space-1);
+    font-size: var(--text-head);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+}
+.detail-hero .detail-provider { margin: 0; }
+.detail-countdown {
+    margin: var(--space-3) 0 0;
+    font-family: var(--font-diary);
+    font-size: var(--text-body-lg);
+    color: var(--muted);
+}
+.detail-countdown strong { font-size: 2rem; color: var(--ink); line-height: 1; margin-right: 4px; font-weight: 700; }
+.detail-hero.is-urgent .detail-countdown strong { color: var(--error-color); }
+.detail-cta { display: grid; gap: var(--space-2); margin-top: var(--space-4); }
+.detail-cta .btn { width: 100%; }
+
+.glance-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--border-color-light);
+    border: 1px solid var(--border-color-light);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    margin: 0 0 var(--space-4);
+}
+.glance-item { background: var(--card-bg); padding: var(--space-3); min-width: 0; }
+.glance-item dt {
+    font-size: var(--text-caption);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+}
+.glance-item dd { margin: 2px 0 0; font-weight: 600; font-size: var(--text-body-sm); overflow-wrap: anywhere; }
+
+.detail-block { margin-bottom: var(--space-6); }
+.detail-block h2 { font-size: var(--text-body-lg); font-weight: 700; margin: 0 0 var(--space-2); }
+.detail-prose { white-space: pre-wrap; line-height: var(--line-height-relaxed); margin: 0; }
+.detail-muted { color: var(--muted); font-family: var(--font-diary); margin: 0 0 var(--space-2); }
+.detail-block-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+}
+.saved-note { color: var(--success-color); font-weight: 600; font-size: var(--text-body-sm); }
+.task-add-row { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
+.task-add-input {
+    flex: 1;
+    min-width: 0;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    background: var(--card-bg);
+    color: var(--ink);
+    font-family: inherit;
+}
+.task-text { flex: 1; min-width: 0; word-break: break-word; }
+
+@media (min-width: 601px) {
+    .detail-cta { grid-template-columns: auto auto; justify-content: start; }
+    .detail-cta .btn { width: auto; }
+    .glance-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 /* Phone refinements for the deadline cues (<= 860px) */
 @media (max-width: 860px) {
     .month-chip.chip-urgent::before { background: var(--error-color); }
