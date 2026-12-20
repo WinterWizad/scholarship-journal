@@ -107,6 +107,10 @@
     color: var(--text-color);
 }
 
+.detail-card h2 {
+    font-size: var(--text-h3);
+}
+
 .detail-meta {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -122,14 +126,15 @@
 
 @media (max-width: 480px) {
     .detail-meta {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-2) var(--space-3);
     }
 }
 
 .detail-meta-item { }
 
 .detail-meta-label {
-    color: var(--text-color-tertiary);
+    color: var(--muted);
     font-size: var(--text-caption);
     margin-bottom: var(--space-1);
     font-weight: var(--font-weight-medium);

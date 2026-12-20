@@ -10,7 +10,7 @@
     /* Colour roles — one ground, one ink, one accent */
     --bg: #fdfbf7;          /* warm cream paper ground */
     --ink: #3a3a3a;         /* body ink — per DESIGN.md, not near-black */
-    --muted: #6a7078;       /* secondary text, still passes contrast on --bg */
+    --muted: #5b616a;       /* secondary text - AA on both paper tones (was #6a7078, 4.44:1) */
     --accent: #0f766e;      /* teal — used on the action and one other thing only */
     --accent-ink: #ffffff;  /* text on accent */
     --surface: #f5f1e9;     /* one tone step from ground — filled panels */
@@ -274,7 +274,8 @@ a:focus-visible {
     background: var(--card-bg-hover);
 }
 
-.card-item h4 {
+.card-item h4,
+.card-item h3 {
     margin: 0 0 var(--space-1);
     font-size: var(--text-body-lg);
     font-weight: 600;
@@ -1943,7 +1944,8 @@ h2 {
 .card-item.is-soon .card-date-month,
 .card-item.is-soon .card-date-day { color: var(--warning-color); }
 .card-head-main { min-width: 0; flex: 1; }
-.card-head-main h4 {
+.card-head-main h4,
+.card-head-main h3 {
     margin: 0 0 2px;
     display: -webkit-box;
     -webkit-line-clamp: 2;

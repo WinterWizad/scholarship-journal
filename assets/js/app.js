@@ -783,7 +783,7 @@ const App = (function() {
                                 h('span', { className: 'card-date-day' }, day)
                             ]),
                             h('div', { className: 'card-head-main' }, [
-                                h('h4', {}, h('a', { href: `#/detail/${opp.slug}`, className: 'card-link' }, opp.title)),
+                                h('h3', {}, h('a', { href: `#/detail/${opp.slug}`, className: 'card-link' }, opp.title)),
                                 h('p', { className: 'card-provider' }, [opp.provider, opp.country].filter(Boolean).join(' · '))
                             ])
                         ]),
@@ -840,7 +840,7 @@ const App = (function() {
             h('div', { className: 'section' }, [
                 h('h2', {}, `${Object.keys(data).length} Institutions`),
                 h('div', { className: 'university-list' }, Object.values(data).sort((a,b) => b.fullRides - a.fullRides || b.count - a.count).map(uni => h('article', { className: 'card-item', key: uni.name }, [
-                    h('h4', {}, uni.name),
+                    h('h3', {}, uni.name),
                     h('p', { className: 'card-provider' }, uni.country),
                     h('div', { className: 'card-meta' }, [
                         h('span', { className: 'tag tag-country' }, uni.country),
