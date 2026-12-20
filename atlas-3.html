@@ -562,7 +562,7 @@
   </main>
 
   <footer class="foot">
-    <span>Atlas build r14</span>
+    <span>Atlas build r15</span>
     <span class="dot">&middot;</span>
     <span id="generated"></span>
     <span class="dot">&middot;</span>
@@ -784,7 +784,7 @@
       });
     });
     if (gaps.length) {
-      var gapGroup = addChild(srcBranch, makeNode("group", "Coverage gaps", "src"));
+      var gapGroup = addChild(srcBranch, makeNode("group", "Coverage gaps", "src", { variant: "gap" }));
       gaps.forEach(function (g) {
         addChild(gapGroup, makeNode("leaf", clean(g.gap), "src", {
           meta: [
@@ -862,7 +862,9 @@
       n.collapsed = depth >= 2 && n.children.length > 0;
       n.children.forEach(function (c) { defaults(c, depth + 1); });
     })(root, 0);
-    ctyBranch.collapsed = true;
+    // Countries is the exception: it opens as a peek (three destinations, see
+    // applyFilters) so the branch reads as a map you can open instead of a
+    // lone pill at the end of a long link.
 
     // Two-sided framing: action branches to the right of the root, reference
     // branches to the left. The side never changes, so the map is stable.
@@ -1134,7 +1136,11 @@
         out += '<rect class="pill" width="' + n.w + '" height="' + h + '" rx="' + (h / 2) + '" fill="#ffffff" stroke="#d9d9d9"/>';
         out += '<rect x="' + (left ? n.w - 4 : 0) + '" y="0" width="4" height="' + h + '" rx="2" fill="url(#fill-' + n.branch + ')"/>';
       } else if (k === "group") {
-        out += '<rect class="pill" width="' + n.w + '" height="' + h + '" rx="' + (h / 2) + '" fill="' + b.tint + '" stroke="' + b.tintLine + '"/>';
+        // A coverage gap is a hole in the registry, not a source status: it
+        // gets a dashed paper outline instead of the filled status pill.
+        out += n.variant === "gap"
+          ? '<rect class="pill" width="' + n.w + '" height="' + h + '" rx="' + (h / 2) + '" fill="#fffdf8" stroke="#c9bfa8" stroke-dasharray="4 3"/>'
+          : '<rect class="pill" width="' + n.w + '" height="' + h + '" rx="' + (h / 2) + '" fill="' + b.tint + '" stroke="' + b.tintLine + '"/>';
       } else {
         out += '<rect class="pill" width="' + n.w + '" height="' + h + '" rx="' + (h / 2) + '" fill="url(#fill-' + n.branch + ')"/>';
       }
@@ -1852,16 +1858,8 @@
       return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
     }
 
-    function toggleNode(n, opts) {
-      if (!n.children.length) return;
-      opts = opts || {};
-      n.collapsed = !n.collapsed;
-      render();
-      if (n.collapsed) {
-        // Fold keeps the node still under the eye while rows reflow.
-        if (opts.center !== false) centerOn(n, cam.scale, true);
-        return;
-      }
+    // Frame a node's subtree in the viewport after it unfolds.
+    function frameNode(n) {
       var b = bboxOf(n);
       var r = rect();
       var pad = 36;
@@ -1874,17 +1872,44 @@
       }
     }
 
-    nodesEl.addEventListener("click", function (e) {
-      var g = e.target.closest(".node");
-      if (!g) return;
-      var n = byId.get(g.getAttribute("data-id"));
-      if (!n) return;
+    function toggleNode(n, opts) {
+      if (!n.children.length) return;
+      opts = opts || {};
+      n.collapsed = !n.collapsed;
+      render();
+      if (n.collapsed) {
+        // Fold keeps the node still under the eye while rows reflow.
+        if (opts.center !== false) centerOn(n, cam.scale, true);
+        return;
+      }
+      frameNode(n);
+    }
+
+    // One activation path for mouse and keyboard: unfold/fold a branch, or
+    // open a record. The Countries peek's first activation reveals the rest
+    // instead of folding the three visible pills away.
+    function activate(n) {
+      if (n === ctyBranch && ctyPeek) {
+        ctyPeek = false;
+        n.collapsed = false;
+        applyFilters(false);
+        select(n, { skipCamera: true });
+        frameNode(n);
+        return;
+      }
       if (n.children.length) {
         toggleNode(n);
         select(n, { skipCamera: true });
       } else {
         select(n);
       }
+    }
+    nodesEl.addEventListener("click", function (e) {
+      var g = e.target.closest(".node");
+      if (!g) return;
+      var n = byId.get(g.getAttribute("data-id"));
+      if (!n) return;
+      activate(n);
     });
     nodesEl.addEventListener("dblclick", function (e) {
       var g = e.target.closest(".node");
@@ -1899,18 +1924,18 @@
       e.preventDefault();
       var n = byId.get(g.getAttribute("data-id"));
       if (!n) return;
-      if (n.children.length) {
-        toggleNode(n);
-        select(n, { skipCamera: true });
-      } else {
-        select(n);
-      }
+      activate(n);
     });
 
     // --------------------------------------------------------------- filters
     // The default view is the one a student needs: everything that can still
     // be applied to. Past cycles stay one click away, never the opening view.
     var filters = { status: "open", funding: "all", sources: "nepal" };
+    // Countries opens as a peek: three destinations are enough to show what
+    // the branch is for, the pill still states the full truth, and one click
+    // reveals the rest.
+    var ctyPeek = true;
+    var CTY_PEEK = 3;
     function passes(o) {
       if (filters.status === "open" && o.deadlineStatus === "past") return false;
       if (filters.status === "past" && o.deadlineStatus !== "past") return false;
@@ -1950,7 +1975,8 @@
         rows.push(["Next deadline", open.length ? (clean(open[0].deadlineHuman) || shortDeadline(open[0])) : "none open"]);
         rows.push(["Registry sources", rec.sources]);
         n.meta = rows;
-        n.hidden = vis.length === 0;
+        n.empty = vis.length === 0;
+        n.hidden = n.empty;
       });
       // Most available countries first - the order is the point of the list.
       var ctyNodes = ctyBranch.children.filter(function (n) { return n.recordType === "country"; });
@@ -1961,6 +1987,11 @@
         return vb - va || (eb ? eb.sources : 0) - (ea ? ea.sources : 0) || a.record.localeCompare(b.record);
       });
       ctyBranch.children = ctyNodes.concat(ctyBranch.children.filter(function (n) { return n.recordType !== "country"; }));
+      // The peek keeps the branch readable without emptying it of meaning:
+      // only the first few matching countries render until the branch is
+      // opened. Counts below always describe the whole matching set.
+      var ctyMatching = ctyNodes.filter(function (n) { return !n.empty; });
+      if (ctyPeek) ctyMatching.forEach(function (n, i) { if (i >= CTY_PEEK) n.hidden = true; });
       (function hideEmpty(n) {
         n.children.forEach(hideEmpty);
         if (n === root) { n.hidden = false; return; }
@@ -1970,16 +2001,15 @@
       oppBranch.sub = String(shown);
       fundBranch.sub = String(shown);
       srcBranch.sub = String(srcShown);
-      var ctyVisible = allNodes.filter(function (n) { return n.recordType === "country" && !n.hidden; });
-      var ctyOpen = ctyVisible.filter(function (n) {
+      var ctyOpen = ctyMatching.filter(function (n) {
         var e = countryMap.get(n.record);
         return e && e.oppList.some(function (o) { return passes(o) && o.deadlineStatus === "future"; });
       }).length;
       // Self-describing, like the record pills: the bare "14 · 8 open" read as
       // two unexplained numbers next to a label that only said "Countries".
-      ctyBranch.sub = ctyOpen + " open of " + ctyVisible.length;
+      ctyBranch.sub = ctyOpen + " open of " + ctyMatching.length;
       root.sub = shown + " opportunities \u00b7 " + srcShown + " sources";
-      var hiddenCountries = allNodes.filter(function (n) { return n.recordType === "country" && n.hidden; }).length;
+      var hiddenCountries = allNodes.filter(function (n) { return n.recordType === "country" && n.empty; }).length;
       document.getElementById("filterSummary").textContent =
         shown + " of " + opportunities.length + " opportunities shown" +
         (filters.status === "open" ? " \u00b7 past deadlines hidden" : filters.status === "past" ? " \u00b7 past deadlines only" : "") +
@@ -2032,6 +2062,13 @@
     }
     function runSearch() {
       var q = searchEl.value.trim().toLowerCase();
+      // Typing a query is a request to see everything that matches, so the
+      // Countries peek steps aside instead of hiding matches.
+      if (q && ctyPeek) {
+        ctyPeek = false;
+        applyFilters(false);
+        return; // applyFilters re-runs the search with the branch open
+      }
       matches = q ? allNodes.filter(function (n) { return !n.hidden && haystack(n).indexOf(q) >= 0; }).map(function (n) { return n.id; }) : [];
       matchIdx = -1;
       matchCountEl.textContent = q ? matches.length + (matches.length === 1 ? " match" : " matches") : "";
@@ -2088,7 +2125,7 @@
       var openNow = shownOpps.filter(function (o) { return o.deadlineStatus === "future"; }).length;
       var shownSources = sources.filter(passesSource);
       var nepalYes = shownSources.filter(function (s) { return s.nepal_eligible === true; }).length;
-      var shownCountries = allNodes.filter(function (n) { return n.recordType === "country" && !n.hidden; }).length;
+      var shownCountries = allNodes.filter(function (n) { return n.recordType === "country" && !n.empty; }).length;
       document.getElementById("statline").innerHTML =
         "<b>" + shownOpps.length + "</b> opportunities (" + openNow + " open now) \u00b7 " +
         "<b>" + shownSources.length + "</b> sources (" + nepalYes + " Nepal-eligible) \u00b7 " +
