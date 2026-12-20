@@ -30,6 +30,27 @@ const App = (function() {
         ogImage: 'assets/images/og_image_scholarship_tracker_20261031_1526.png'
     };
 
+    // Bottom navigation for phones - thumb reach, one bar, every page.
+    function BottomNav() {
+        const route = (window.location.hash || '#/').slice(1).split('?')[0] || '/';
+        const items = [
+            ['#/', 'Journal', '/'],
+            ['#/list', 'Opportunities', '/list'],
+            ['#/universities', 'Universities', '/universities'],
+            ['atlas-3.html', 'Atlas', null],
+            ['admin.html', 'Admin', null]
+        ];
+        const isActive = match => match ? (match === '/' ? route === '/' : route.startsWith(match)) : false;
+        return h('nav', { className: 'bottom-nav', 'aria-label': 'Main' },
+            items.map(([href, label, match]) => h('a', {
+                key: href,
+                href,
+                className: `bottom-nav-link${isActive(match) ? ' is-active' : ''}`,
+                'aria-current': isActive(match) ? 'page' : undefined
+            }, label))
+        );
+    }
+
     function getEmptyForm() {
         return {
             id: '', slug: '', provider: '', title: '', country: '', level: 'master',
@@ -277,6 +298,41 @@ const App = (function() {
             ]),
 
             h('div', { className: 'dash-board' }, [
+                // Phone-first agenda: the month grid is a desktop pattern and is
+                // hidden below 600px, this list takes its place.
+                h('section', { className: 'dash-panel panel-agenda' }, [
+                    h('div', { className: 'panel-head' }, [
+                        h('h2', {}, 'Agenda'),
+                        h('a', { href: '#/list', className: 'panel-link' }, 'View all')
+                    ]),
+                    (() => {
+                        const dated = [...visibleOpps].filter(o => o.deadline)
+                            .sort((a, b) => (a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : 0));
+                        if (!dated.length) return h('p', { className: 'panel-empty' }, 'Nothing on the agenda. Add an opportunity when you find one.');
+                        return h('ol', { className: 'agenda-list' }, dated.map(opp => {
+                            const st = UI.deadlineState(opp);
+                            const tier = UI.valueTier(opp);
+                            return h('li', {
+                                key: opp.id,
+                                className: `agenda-row is-${st.key}`,
+                                role: 'button',
+                                tabIndex: 0,
+                                onClick: () => handleEdit(opp),
+                                onKeyDown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleEdit(opp); } }
+                            }, [
+                                h('span', { className: 'deadline-date', 'aria-hidden': 'true' }, [
+                                    h('span', { className: 'deadline-month' }, monthShort(opp.deadline)),
+                                    h('span', { className: 'deadline-day' }, dayNumber(opp.deadline))
+                                ]),
+                                h('span', { className: 'deadline-main' }, [
+                                    h('span', { className: 'deadline-title' }, opp.title),
+                                    h('span', { className: 'deadline-meta' }, [opp.provider, tier.key === 'full' ? 'full ride' : null].filter(Boolean).join(' · '))
+                                ]),
+                                h('span', { className: `deadline-when is-${st.key}` }, st.label)
+                            ]);
+                        }));
+                    })()
+                ]),
                 h('section', { className: 'dash-panel panel-month' }, [
                     h('div', { className: 'month-head' }, [
                         h('div', { className: 'month-head-main' }, [
@@ -411,6 +467,8 @@ const App = (function() {
                 h('p', { className: 'footer-note' }, 'Compass keeps the count. Everything stays on this device.'),
                 h('span', { className: 'footer-meta' }, `${opps.length} opportunities · ${new Set(opps.map(o => o.country).filter(Boolean)).size} countries`)
             ]),
+
+            h(BottomNav),
 
             selectedOpp && h('div', { className: 'opportunity-detail' }, [
                 h('div', { className: 'detail-header' }, [
@@ -568,6 +626,7 @@ const App = (function() {
         const [opps, setOpps] = React.useState([]);
         const [filtered, setFiltered] = React.useState([]);
         const [quick, setQuick] = React.useState('all');
+        const [filtersOpen, setFiltersOpen] = React.useState(window.innerWidth > 600);
         const oppsRef = React.useRef([]);
 
         React.useEffect(() => {
@@ -645,9 +704,17 @@ const App = (function() {
                 h('a', { href: 'admin.html', className: 'btn btn-ghost' }, 'Add Opportunity')
             ]),
 
-            h('div', { className: 'section' }, [
-                h('h2', {}, 'Filters'),
-                h(Form, { onSubmit: e => e.preventDefault() }, [
+            h('div', { className: 'section filters-section' }, [
+                h('details', {
+                    className: 'filters-shell',
+                    open: filtersOpen,
+                    onToggle: e => setFiltersOpen(e.target.open)
+                }, [
+                    h('summary', { className: 'filters-summary' }, [
+                        h('span', { className: 'filters-summary-title' }, 'Filters'),
+                        h('span', { className: 'filters-summary-hint' }, 'search · country · level · funding · tags')
+                    ]),
+                    h(Form, { onSubmit: e => e.preventDefault() }, [
                     h('div', { className: 'filter-grid' }, [
                         h('div', { className: 'filter-item' }, [
                             h('label', { htmlFor: 'search' }, 'Search'),
@@ -670,6 +737,7 @@ const App = (function() {
                             h(Select, { id: 'tags', mode: 'multiple', placeholder: 'All', value: s.tags, onChange: v => Filters.setState({ tags: v }), options: tags.map(t => ({ value: t, label: t })) })
                         ])
                     ])
+                ])
                 ])
             ]),
 
@@ -696,7 +764,7 @@ const App = (function() {
                     const st = UI.deadlineState(opp);
                     const tier = UI.valueTier(opp);
                     return h('article', { className: `card-item is-${st.key}`, key: opp.id }, [
-                        h('h4', {}, opp.title),
+                        h('h4', {}, h('a', { href: `#/detail/${opp.slug}`, className: 'card-link' }, opp.title)),
                         h('p', { className: 'card-provider' }, opp.provider),
                         h('div', { className: 'card-meta' }, [
                             h('span', { className: 'tag tag-country' }, opp.country),
@@ -706,10 +774,12 @@ const App = (function() {
                         ]),
                         opp.deadline && h('p', { className: 'card-deadline' }, `Deadline ${opp.deadlineHuman || opp.deadline}`),
                         h('p', {}, opp.summary?.slice(0, 140) + '...'),
-                        h('a', { href: `#/detail/${opp.slug}`, className: 'btn-ghost' }, 'View Details')
+                        h('span', { className: 'card-open-hint', 'aria-hidden': 'true' }, 'View details →')
                     ]);
                 }))
-            ])
+            ]),
+
+            h(BottomNav)
         ]);
     }
 
@@ -761,7 +831,8 @@ const App = (function() {
                     h('p', {}, `${uni.count} opportunity${uni.count !== 1 ? 's' : ''} tracked`),
                     h('a', { href: `#/list?universities=${encodeURIComponent(uni.name)}`, className: 'btn-ghost' }, 'View Opportunities')
                 ])))
-                ])
+                ]),
+                h(BottomNav)
             ]);
     }
 
@@ -856,7 +927,9 @@ const App = (function() {
                         h('span', { className: 'history-value' }, opp.verifiedAt)
                     ])
                 ])
-            ])
+            ]),
+
+            h(BottomNav)
         ]);
     }
 

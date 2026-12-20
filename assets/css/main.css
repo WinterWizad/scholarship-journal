@@ -1820,12 +1820,180 @@ h2 {
 .card-item.is-passed { opacity: 0.65; }
 .card-deadline { font-size: var(--text-body-sm); font-weight: 600; color: var(--muted); margin: 0; }
 
-/* Phone refinements for the new cues */
+/* ===== MOBILE-FIRST PASS (2026-12-20) ===== */
+/* Senior mobile audit fixes: thumb-reach navigation, 44px touch targets,
+   16px inputs (no iOS zoom), an agenda instead of a squeezed month grid,
+   collapsible filters, tappable cards, safe-area aware. */
+
+/* Bottom navigation - thumb reach on phones, hidden on wide screens */
+.bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: flex;
+    justify-content: space-around;
+    gap: 2px;
+    background: var(--card-bg);
+    border-top: 1px solid var(--border-color-light);
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+}
+
+.bottom-nav-link {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 6px;
+    font-size: var(--text-caption);
+    font-weight: 600;
+    color: var(--muted);
+    border-radius: var(--border-radius-sm);
+}
+
+.bottom-nav-link:hover { color: var(--ink); }
+.bottom-nav-link.is-active { color: var(--accent); background: var(--primary-lighter); }
+
+@media (min-width: 601px) {
+    .bottom-nav { display: none; }
+}
+
+/* Tiny phones (320px class): keep every bottom-nav item >= 44px wide */
+@media (max-width: 340px) {
+    .bottom-nav { padding-inline: 2px; }
+    .bottom-nav-link { font-size: 11px; padding: 0 2px; }
+}
+
+/* Agenda replaces the month grid on phones */
+.panel-agenda { display: none; }
+.agenda-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.agenda-row {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: center;
+    min-height: 56px;
+    padding: var(--space-2);
+    border-radius: var(--border-radius);
+    cursor: pointer;
+}
+.agenda-row:hover { background: var(--card-bg-hover); }
+.agenda-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.agenda-row + .agenda-row { border-top: 1px solid var(--border-color-light); }
+.agenda-row .deadline-when { grid-column: 2; justify-self: start; }
+.agenda-row.is-urgent { background: var(--error-light); }
+
+/* Collapsible filter shell */
+.filters-section { margin-bottom: var(--space-6); }
+.filters-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 44px;
+    cursor: pointer;
+    list-style: none;
+    padding: var(--space-2) 0;
+}
+.filters-summary::-webkit-details-marker { display: none; }
+.filters-summary-title { font-size: var(--text-h3); font-weight: 600; color: var(--ink); }
+.filters-summary-hint { font-size: var(--text-caption); color: var(--muted); }
+.filters-shell[open] .filters-summary { margin-bottom: var(--space-3); }
+
+/* Stretched link: the whole card is tappable, the title stays the real link */
+.card-item { position: relative; }
+.card-item .card-link { color: inherit; }
+.card-item .card-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.card-item:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.card-open-hint { font-size: var(--text-body-sm); font-weight: 600; color: var(--accent); }
+
+/* Touch feedback instead of hover-only affordances */
+@media (hover: none) {
+    .btn:active { transform: translateY(1px); }
+    .card-item:active { background: var(--card-bg-hover); }
+    .bottom-nav-link:active { background: var(--surface); }
+    .quick-chip:active { background: var(--surface-2); }
+}
+
+/* ---- Phone layout (<= 600px) ---- */
+@media (max-width: 600px) {
+    /* Room for the fixed bottom bar and the home indicator */
+    #root.app-layout { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+
+    /* Masthead: brand only, the bottom bar owns navigation */
+    .journal-header { flex-direction: column; align-items: stretch; gap: var(--space-2); }
+    .journal-nav { display: none; }
+    .journal-wordmark { font-size: var(--text-h3); }
+    .journal-logo { width: 28px; height: 28px; }
+
+    /* 44px minimum on every control */
+    .btn { min-height: 44px; }
+    .btn-sm { min-height: 38px; }
+    .btn-ghost { min-height: 44px; display: inline-flex; align-items: center; }
+    .quick-chip { min-height: 44px; }
+    .tab-btn { min-height: 44px; }
+    .month-switcher .btn-ghost { min-height: 44px; min-width: 44px; }
+    .deadline-row, .agenda-row { min-height: 52px; }
+    .detail-back { min-height: 44px; display: inline-flex; align-items: center; }
+    .list-row-actions .btn { min-height: 44px; min-width: 44px; }
+
+    /* 16px inputs - anything smaller makes iOS zoom on focus */
+    input, select, textarea,
+    .ant-input,
+    .ant-input-affix-wrapper input,
+    .ant-select-selection-search-input,
+    .form-input, .form-select, .form-textarea {
+        font-size: 16px !important;
+    }
+    .ant-input, .ant-input-affix-wrapper, .ant-select-selector { min-height: 44px; }
+    .ant-select-single .ant-select-selector { align-items: center; }
+    .ant-select-selection-search-input { height: 100% !important; }
+    .ant-slider { margin: 14px 6px; }
+
+    /* Home: agenda instead of the month grid, actions stacked */
+    .panel-agenda { display: flex; }
+    .panel-month { display: none; }
+    .dash-actions { display: grid; grid-template-columns: 1fr; gap: var(--space-2); }
+    .dash-actions .btn { width: 100%; }
+    .dash-head { gap: var(--space-4); }
+    .journal-footer { display: none; }
+    .panel-link { min-height: 44px; display: inline-flex; align-items: center; }
+    .journal-brand { min-height: 44px; }
+
+    /* Detail: tabs stick to the top while reading, sections breathe */
+    .tabs-wrap { position: sticky; top: 0; z-index: 20; width: 100%; }
+
+    /* Admin form modal becomes a full-height sheet */
+    .modal { max-height: calc(100dvh - 16px); border-radius: var(--border-radius-lg); }
+    .modal-backdrop { padding: var(--space-2); }
+}
+
+/* Static detail pages: stack actions, scroll tabs on touch */
+@media (max-width: 600px) {
+    .detail-static .detail-header { flex-direction: column; align-items: stretch; gap: var(--space-3); }
+    .detail-static .detail-tabs { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .detail-static .detail-tabs::-webkit-scrollbar { display: none; }
+    .detail-static .detail-tab { min-height: 44px; flex: none; }
+    .detail-static .detail-actions { flex-direction: column; }
+    .detail-static .detail-actions .btn { width: 100%; min-height: 44px; }
+}
+
+/* Admin list rows keep their information on phones */
+@media (max-width: 760px) {
+    .list-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+    .list-row-deadline { display: block; }
+    .list-row .tag { display: inline-flex; }
+    .list-row-actions { justify-content: flex-end; }
+}
+
+/* Phone refinements for the deadline cues (<= 860px) */
 @media (max-width: 860px) {
     .month-chip.chip-urgent::before { background: var(--error-color); }
     .month-chip.chip-soon::before { background: var(--warning-color); }
     .month-chip.chip-passed::before { background: var(--muted); opacity: 0.5; }
-    .month-chip.chip-full { border-left: none; }
+    .month-chip.chip-full { box-shadow: none; }
     /* An expanded day must show readable titles, not bare dots */
     .month-day.is-expanded .month-chip { height: auto; padding: 2px 6px; background: var(--primary-light); }
     .month-day.is-expanded .month-chip.chip-urgent { background: var(--error-light); }
