@@ -309,10 +309,17 @@ const App = (function() {
                         const dated = [...visibleOpps].filter(o => o.deadline)
                             .sort((a, b) => (a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : 0));
                         if (!dated.length) return h('p', { className: 'panel-empty' }, 'Nothing on the agenda. Add an opportunity when you find one.');
-                        return h('ol', { className: 'agenda-list' }, dated.map(opp => {
+                        const groupLabel = { urgent: 'Closing soon', soon: 'Within a month', open: 'Later' };
+                        const rows = [];
+                        let lastGroup = null;
+                        dated.forEach(opp => {
                             const st = UI.deadlineState(opp);
                             const tier = UI.valueTier(opp);
-                            return h('li', {
+                            if (st.key !== lastGroup) {
+                                lastGroup = st.key;
+                                rows.push(h('li', { key: 'group-' + st.key, className: 'agenda-group', 'aria-hidden': 'true' }, groupLabel[st.key] || 'Later'));
+                            }
+                            rows.push(h('li', {
                                 key: opp.id,
                                 className: `agenda-row is-${st.key}`,
                                 role: 'button',
@@ -329,8 +336,9 @@ const App = (function() {
                                     h('span', { className: 'deadline-meta' }, [opp.provider, tier.key === 'full' ? 'full ride' : null].filter(Boolean).join(' · '))
                                 ]),
                                 h('span', { className: `deadline-when is-${st.key}` }, st.label)
-                            ]);
-                        }));
+                            ]));
+                        });
+                        return h('ol', { className: 'agenda-list' }, rows);
                     })()
                 ]),
                 h('section', { className: 'dash-panel panel-month' }, [
@@ -667,6 +675,7 @@ const App = (function() {
         const countries = DataStore.getUniqueCountries();
         const levels = DataStore.getUniqueLevels();
         const tags = DataStore.getUniqueTags();
+        const activeFilterCount = [s.countries?.length, s.levels?.length, s.tags?.length, s.fundingMin > 0].filter(Boolean).length;
 
         // Passed opportunities are hidden; the rest rank by deadline closeness.
         const visible = filtered.filter(o => UI.deadlineState(o).key !== 'passed');
@@ -712,14 +721,10 @@ const App = (function() {
                 }, [
                     h('summary', { className: 'filters-summary' }, [
                         h('span', { className: 'filters-summary-title' }, 'Filters'),
-                        h('span', { className: 'filters-summary-hint' }, 'search · country · level · funding · tags')
+                        h('span', { className: 'filters-summary-hint' }, activeFilterCount ? `${activeFilterCount} active` : 'country · level · funding · tags')
                     ]),
                     h(Form, { onSubmit: e => e.preventDefault() }, [
                     h('div', { className: 'filter-grid' }, [
-                        h('div', { className: 'filter-item' }, [
-                            h('label', { htmlFor: 'search' }, 'Search'),
-                            h(Input, { id: 'search', placeholder: 'Search...', value: s.search, onChange: e => Filters.setState({ search: e.target.value }) })
-                        ]),
                         h('div', { className: 'filter-item' }, [
                             h('label', { htmlFor: 'countries' }, 'Countries'),
                             h(Select, { id: 'countries', mode: 'multiple', placeholder: 'All', value: s.countries, onChange: v => Filters.setState({ countries: v }), options: countries.map(c => ({ value: c, label: c })) })
@@ -742,6 +747,11 @@ const App = (function() {
             ]),
 
             h('div', { className: 'section' }, [
+                // Search stays out of the collapsible filters - it is the primary
+                // mobile tool and must never need a tap to reveal.
+                h('div', { className: 'search-row' }, [
+                    h(Input, { id: 'search', placeholder: 'Search opportunities...', value: s.search, onChange: e => Filters.setState({ search: e.target.value }) })
+                ]),
                 h('div', { className: 'quick-chips', role: 'tablist', 'aria-label': 'Quick filters' },
                     quickDefs.map(([key, label]) => {
                         const count = visible.filter(o => matchQuick(o, key)).length;
@@ -770,10 +780,11 @@ const App = (function() {
                             h('span', { className: 'tag tag-country' }, opp.country),
                             h('span', { className: `tag tag-deadline-${st.key}` }, st.label),
                             h('span', { className: `tag tag-value-${tier.key}` }, tier.label),
-                            h('span', { className: `tag tag-status-${opp.applicationStatus || 'saved'}` }, (opp.applicationStatus || 'saved').replace(/-/g, ' '))
+                            opp.applicationStatus && opp.applicationStatus !== 'saved' &&
+                                h('span', { className: `tag tag-status-${opp.applicationStatus}` }, opp.applicationStatus.replace(/-/g, ' '))
                         ]),
                         opp.deadline && h('p', { className: 'card-deadline' }, `Deadline ${opp.deadlineHuman || opp.deadline}`),
-                        h('p', {}, opp.summary?.slice(0, 140) + '...'),
+                        h('p', { className: 'card-summary' }, opp.summary?.slice(0, 140) + '...'),
                         h('span', { className: 'card-open-hint', 'aria-hidden': 'true' }, 'View details →')
                     ]);
                 }))
@@ -852,6 +863,22 @@ const App = (function() {
             }
         }, [slug]);
 
+        const [activeTab, setActiveTab] = React.useState('detail-notes');
+
+        // Keep the section tabs honest: the highlighted tab follows the section
+        // actually on screen while reading, not just the last one clicked.
+        React.useEffect(() => {
+            if (!opp || !window.IntersectionObserver) return;
+            const obs = new IntersectionObserver(entries => {
+                entries.forEach(en => { if (en.isIntersecting) setActiveTab(en.target.id); });
+            }, { rootMargin: '-20% 0px -65% 0px' });
+            ['detail-notes', 'detail-requirements', 'detail-tasks', 'detail-history'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) obs.observe(el);
+            });
+            return () => obs.disconnect();
+        }, [opp]);
+
         if (!opp) {
             return h('div', { className: 'page detail', style: { textAlign: 'center', padding: '80px 24px' } }, [
                 h('img', { src: ASSETS.owlMascot, alt: 'Loading', style: { width: '80px', height: '80px', marginBottom: '16px', opacity: 0.5 } }),
@@ -860,6 +887,7 @@ const App = (function() {
         }
 
         const jumpTo = id => () => {
+            setActiveTab(id);
             const el = document.getElementById(id);
             if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         };
@@ -885,11 +913,16 @@ const App = (function() {
             st.key === 'passed' && h('div', { className: 'alert alert-warning', role: 'status' },
                 `This opportunity closed ${Math.abs(st.days)} days ago. Check the official page for the next cycle.`),
 
-            h('div', { className: 'tabs-wrap' }, [
-                h('button', { className: 'tab-btn active', onClick: jumpTo('detail-notes') }, 'My Notes'),
-                h('button', { className: 'tab-btn', onClick: jumpTo('detail-requirements') }, 'Requirements'),
-                h('button', { className: 'tab-btn', onClick: jumpTo('detail-tasks') }, 'Tasks'),
-                h('button', { className: 'tab-btn', onClick: jumpTo('detail-history') }, 'History')
+            h('div', { className: 'tabs-wrap', role: 'tablist', 'aria-label': 'Sections' }, [
+                [['detail-notes', 'My Notes'], ['detail-requirements', 'Requirements'], ['detail-tasks', 'Tasks'], ['detail-history', 'History']].map(([id, label]) =>
+                    h('button', {
+                        key: id,
+                        className: `tab-btn${activeTab === id ? ' active' : ''}`,
+                        role: 'tab',
+                        'aria-selected': activeTab === id,
+                        onClick: jumpTo(id)
+                    }, label)
+                )
             ]),
 
             h('div', { className: 'section', id: 'detail-notes' }, [

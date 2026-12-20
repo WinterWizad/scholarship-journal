@@ -1884,6 +1884,16 @@ h2 {
 .agenda-row + .agenda-row { border-top: 1px solid var(--border-color-light); }
 .agenda-row .deadline-when { grid-column: 2; justify-self: start; }
 .agenda-row.is-urgent { background: var(--error-light); }
+.agenda-group {
+    font-size: var(--text-caption);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    padding: var(--space-3) var(--space-2) var(--space-1);
+    list-style: none;
+}
+.agenda-group:first-child { padding-top: 0; }
 
 /* Collapsible filter shell */
 .filters-section { margin-bottom: var(--space-6); }
@@ -1921,12 +1931,31 @@ h2 {
 @media (max-width: 600px) {
     /* Room for the fixed bottom bar and the home indicator */
     #root.app-layout { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+    .detail-static { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 
     /* Masthead: brand only, the bottom bar owns navigation */
     .journal-header { flex-direction: column; align-items: stretch; gap: var(--space-2); }
     .journal-nav { display: none; }
     .journal-wordmark { font-size: var(--text-h3); }
     .journal-logo { width: 28px; height: 28px; }
+
+    /* One job per screen: the agenda already lists everything, drop the duplicate */
+    .panel-upcoming { display: none; }
+
+    /* Quick filter chips scroll sideways instead of wrapping to two rows */
+    .quick-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+    .quick-chips::-webkit-scrollbar { display: none; }
+    .quick-chip { flex: none; }
+
+    /* Search is the primary tool - always visible above the list */
+    .search-row { margin-bottom: var(--space-3); }
+    .search-row .ant-input-affix-wrapper, .search-row input { width: 100%; }
+
+    /* Card density: two lines of summary, the rest is one tap away */
+    .card-summary { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    /* Sticky section tabs must not cover the heading they jump to */
+    .page.detail .section { scroll-margin-top: 64px; }
 
     /* 44px minimum on every control */
     .btn { min-height: 44px; }
