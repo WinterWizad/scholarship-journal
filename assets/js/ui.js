@@ -472,6 +472,29 @@ const UI = (function() {
         return `${days} days`;
     }
 
+    // Live deadline state. The stored `deadlineStatus` field is a snapshot from
+    // when the record was written, so the UI must derive the state from the date
+    // every time instead of trusting it.
+    function deadlineState(opp) {
+        if (!opp || !opp.deadline) return { key: 'none', label: 'No deadline', days: null };
+        const days = daysUntil(opp.deadline);
+        if (days === null) return { key: 'none', label: 'No deadline', days: null };
+        if (days < 0) return { key: 'passed', label: `Closed ${Math.abs(days)}d ago`, days };
+        if (days === 0) return { key: 'urgent', label: 'Closes today', days };
+        if (days <= 7) return { key: 'urgent', label: days === 1 ? 'Closes tomorrow' : `${days} days left`, days };
+        if (days <= 30) return { key: 'soon', label: `${days} days left`, days };
+        return { key: 'open', label: `in ${days} days`, days };
+    }
+
+    // How much of the cost the award covers - the "high value" signal.
+    function valueTier(opp) {
+        const pct = Number(opp?.fundingPercent) || 0;
+        if (pct >= 100) return { key: 'full', label: '100% full ride' };
+        if (pct >= 75) return { key: 'high', label: `${pct}% high funding` };
+        if (pct > 0) return { key: 'partial', label: `${pct}% partial` };
+        return { key: 'none', label: 'Funding unknown' };
+    }
+
     function fundingColor(pct) {
         if (pct >= 100) return 'success';
         if (pct >= 75) return 'info';
@@ -564,6 +587,8 @@ const UI = (function() {
         formatDate,
         daysUntil,
         formatDaysUntil,
+        deadlineState,
+        valueTier,
         fundingColor,
         fundingLabel,
         statusColor,

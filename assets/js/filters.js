@@ -128,8 +128,13 @@ const Filters = (function() {
         // Sort
         result.sort((a, b) => {
             let av = a[state.sortBy], bv = b[state.sortBy];
-            if (av === undefined || av === null) return 1;
-            if (bv === undefined || bv === null) return -1;
+            // Missing values always sink to the bottom - including empty strings,
+            // which would otherwise sort ahead of every real date.
+            const aEmpty = av === undefined || av === null || av === '';
+            const bEmpty = bv === undefined || bv === null || bv === '';
+            if (aEmpty && bEmpty) return 0;
+            if (aEmpty) return 1;
+            if (bEmpty) return -1;
             if (typeof av === 'string') { av = av.toLowerCase(); bv = bv.toLowerCase(); }
             if (av < bv) return state.sortAsc ? -1 : 1;
             if (av > bv) return state.sortAsc ? 1 : -1;

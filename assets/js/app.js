@@ -59,7 +59,9 @@ const App = (function() {
         const [formMode, setFormMode] = useState(null);
         const [formValues, setFormValues] = useState(getEmptyForm());
 
-        const byDay = groupByDeadline(opps);
+        // Passed opportunities are hidden everywhere in the journal UI.
+        const visibleOpps = opps.filter(o => UI.deadlineState(o).key !== 'passed');
+        const byDay = groupByDeadline(visibleOpps);
         const selectedOpp = opps.find(o => o.id === selectedId);
         const todayStr = formatDate(new Date());
 
@@ -174,10 +176,15 @@ const App = (function() {
         const today = new Date();
         const monthDays = getMonthGrid(monthCursor);
         const monthLabel = monthCursor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-        const monthDeadlines = opps.filter(o => {
+        const monthOpps = visibleOpps.filter(o => {
             if (!o.deadline) return false;
             const d = new Date(o.deadline + 'T00:00:00');
             return d.getFullYear() === monthCursor.getFullYear() && d.getMonth() === monthCursor.getMonth();
+        });
+        const monthDeadlines = monthOpps.length;
+        const monthUrgent = monthOpps.filter(o => {
+            const d = UI.daysUntil(o.deadline);
+            return d !== null && d >= 0 && d <= 7;
         }).length;
         const upcoming = opps
             .filter(o => o.deadline && o.deadline >= todayStr)
@@ -274,9 +281,16 @@ const App = (function() {
                     h('div', { className: 'month-head' }, [
                         h('div', { className: 'month-head-main' }, [
                             h('h2', { className: 'month-title' }, monthLabel),
-                            h('p', { className: 'month-meta' }, monthDeadlines === 0
-                                ? 'No deadlines this month'
-                                : monthDeadlines === 1 ? '1 deadline this month' : `${monthDeadlines} deadlines this month`)
+                            h('p', { className: 'month-meta' }, [
+                                monthDeadlines === 0
+                                    ? 'No upcoming deadlines this month'
+                                    : monthDeadlines === 1 ? '1 deadline this month' : `${monthDeadlines} deadlines this month`,
+                                monthUrgent > 0 ? ` · ${monthUrgent} closing soon` : ''
+                            ].join('')),
+                            h('p', { className: 'month-legend', 'aria-hidden': 'true' }, [
+                                h('span', { className: 'legend-item' }, [h('span', { className: 'legend-dot dot-urgent' }), 'closing soon']),
+                                h('span', { className: 'legend-item' }, [h('span', { className: 'legend-dot dot-open' }), 'open'])
+                            ])
                         ]),
                         h('div', { className: 'month-switcher' }, [
                             h('button', { className: 'btn btn-ghost btn-sm', 'aria-label': 'Previous month', onClick: prevMonth }, '‹'),
@@ -291,6 +305,8 @@ const App = (function() {
                         const inMonth = d.getMonth() === monthCursor.getMonth();
                         const isToday = dateStr === todayStr;
                         const dayOpps = byDay[dateStr] || [];
+                        const dayStates = dayOpps.map(o => UI.deadlineState(o));
+                        const hasUrgent = dayStates.some(s => s.key === 'urgent');
                         const expanded = expandedDay === dateStr;
                         const shown = expanded ? dayOpps : dayOpps.slice(0, 2);
                         const hidden = dayOpps.length - shown.length;
@@ -305,7 +321,7 @@ const App = (function() {
                         };
                         return h('div', {
                             key: i,
-                            className: `month-day${inMonth ? '' : ' is-outside'}${isToday ? ' is-today' : ''}${dayOpps.length ? ' has-notes' : ''}${expanded ? ' is-expanded' : ''}`,
+                            className: `month-day${inMonth ? '' : ' is-outside'}${isToday ? ' is-today' : ''}${dayOpps.length ? ' has-notes' : ''}${hasUrgent ? ' has-urgent' : ''}${expanded ? ' is-expanded' : ''}`,
                             role: 'button',
                             tabIndex: inMonth ? 0 : -1,
                             'aria-label': inMonth
@@ -315,18 +331,21 @@ const App = (function() {
                             onKeyDown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDay(); } }
                         }, [
                             h('span', { className: 'month-day-number' }, d.getDate()),
-                            ...(inMonth ? shown.map(opp => h('span', {
-                                key: opp.id,
-                                className: 'month-chip',
-                                role: 'button',
-                                tabIndex: 0,
-                                title: opp.title,
-                                'aria-label': opp.title,
-                                onClick: e => { e.stopPropagation(); handleEdit(opp); },
-                                onKeyDown: e => {
-                                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); handleEdit(opp); }
-                                }
-                            }, h('span', { className: 'chip-label' }, opp.title))) : []),
+                            ...(inMonth ? shown.map(opp => {
+                                const st = UI.deadlineState(opp);
+                                return h('span', {
+                                    key: opp.id,
+                                    className: `month-chip chip-${st.key}${opp.fundingPercent >= 100 ? ' chip-full' : ''}`,
+                                    role: 'button',
+                                    tabIndex: 0,
+                                    title: `${opp.title} · ${st.label}`,
+                                    'aria-label': `${opp.title}, ${st.label}`,
+                                    onClick: e => { e.stopPropagation(); handleEdit(opp); },
+                                    onKeyDown: e => {
+                                        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); handleEdit(opp); }
+                                    }
+                                }, h('span', { className: 'chip-label' }, opp.title));
+                            }) : []),
                             hidden > 0 && h('span', {
                                 className: 'month-more',
                                 role: 'button',
@@ -352,14 +371,15 @@ const App = (function() {
                 h('section', { className: 'dash-panel panel-upcoming' }, [
                     h('div', { className: 'panel-head' }, [
                         h('h2', {}, 'Coming up'),
-                        h('a', { href: '#/list', className: 'panel-link' }, `All ${opps.length}`)
+                        h('a', { href: '#/list', className: 'panel-link' }, 'View all')
                     ]),
                     upcoming.length
                         ? h('ol', { className: 'deadline-list' }, upcoming.slice(0, 6).map(opp => {
-                            const inDays = daysBetween(today, opp.deadline);
+                            const st = UI.deadlineState(opp);
+                            const tier = UI.valueTier(opp);
                             return h('li', {
                                 key: opp.id,
-                                className: 'deadline-row',
+                                className: `deadline-row is-${st.key}`,
                                 role: 'button',
                                 tabIndex: 0,
                                 onClick: () => handleEdit(opp),
@@ -371,9 +391,9 @@ const App = (function() {
                                 ]),
                                 h('span', { className: 'deadline-main' }, [
                                     h('span', { className: 'deadline-title' }, opp.title),
-                                    h('span', { className: 'deadline-meta' }, [opp.provider, opp.country].filter(Boolean).join(' · '))
+                                    h('span', { className: 'deadline-meta' }, [opp.provider, opp.country, tier.key === 'full' ? 'full ride' : null].filter(Boolean).join(' · '))
                                 ]),
-                                h('span', { className: `deadline-when ${inDays > 30 ? 'is-far' : ''}` }, daysUntilText(opp.deadline))
+                                h('span', { className: `deadline-when is-${st.key}` }, st.label)
                             ]);
                         }))
                         : h('p', { className: 'panel-empty' }, 'No deadline on the horizon. Add one when you find it.'),
@@ -547,6 +567,7 @@ const App = (function() {
     function ListPage() {
         const [opps, setOpps] = React.useState([]);
         const [filtered, setFiltered] = React.useState([]);
+        const [quick, setQuick] = React.useState('all');
         const oppsRef = React.useRef([]);
 
         React.useEffect(() => {
@@ -588,6 +609,33 @@ const App = (function() {
         const levels = DataStore.getUniqueLevels();
         const tags = DataStore.getUniqueTags();
 
+        // Passed opportunities are hidden; the rest rank by deadline closeness.
+        const visible = filtered.filter(o => UI.deadlineState(o).key !== 'passed');
+        function matchQuick(o, q) {
+            const st = UI.deadlineState(o);
+            if (q === 'urgent') return st.key === 'urgent';
+            if (q === 'open') return st.key === 'urgent' || st.key === 'soon' || st.key === 'open';
+            if (q === 'full') return (Number(o.fundingPercent) || 0) >= 100;
+            return true;
+        }
+        const quickDefs = [
+            ['all', 'All'],
+            ['urgent', 'Closing soon'],
+            ['open', 'Open'],
+            ['full', 'Full rides']
+        ];
+        function byCloseness(list) {
+            if (s.sortBy !== 'deadline') return list;
+            return [...list].sort((a, b) => {
+                const da = UI.deadlineState(a).days;
+                const db = UI.deadlineState(b).days;
+                const va = da === null ? Number.MAX_SAFE_INTEGER : da;
+                const vb = db === null ? Number.MAX_SAFE_INTEGER : db;
+                return va - vb;
+            });
+        }
+        const displayed = byCloseness(visible.filter(o => matchQuick(o, quick)));
+
         return h('div', { className: 'page list' }, [
             h('div', { className: 'page-header' }, [
                 h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px' } }, [
@@ -626,22 +674,41 @@ const App = (function() {
             ]),
 
             h('div', { className: 'section' }, [
-                h('h2', {}, `Results (${filtered.length} of ${opps.length})`),
-                filtered.length === 0 ? h('div', { className: 'empty-state empty-state-no-opportunities' }, [
+                h('div', { className: 'quick-chips', role: 'tablist', 'aria-label': 'Quick filters' },
+                    quickDefs.map(([key, label]) => {
+                        const count = visible.filter(o => matchQuick(o, key)).length;
+                        return h('button', {
+                            key,
+                            role: 'tab',
+                            'aria-selected': quick === key,
+                            className: `quick-chip${quick === key ? ' is-active' : ''}`,
+                            onClick: () => setQuick(key)
+                        }, `${label} ${count}`);
+                    })
+                ),
+                h('h2', {}, `Results (${displayed.length} of ${visible.length})`),
+                displayed.length === 0 ? h('div', { className: 'empty-state empty-state-no-opportunities' }, [
                     h('img', { className: 'empty-state-icon', src: ASSETS.emptyStates['no-opportunities'], alt: 'No results found' }),
                     h('h3', { className: 'empty-state-title' }, 'No opportunities match your filters'),
                     h('p', { className: 'empty-state-desc' }, 'Try adjusting your filters or search terms.'),
-                    h(Button, { type: 'text', onClick: Filters.reset }, 'Reset all filters')
-                ]) : h('div', { className: 'card-list' }, filtered.map(opp => h('article', { className: 'card-item', key: opp.id }, [
-                    h('h4', {}, opp.title),
-                    h('p', { className: 'card-provider' }, opp.provider),
-                    h('div', { className: 'card-meta' }, [
-                        h('span', { className: 'tag tag-country' }, opp.country),
-                        h('span', { className: `tag tag-status-${opp.applicationStatus || 'saved'}` }, (opp.applicationStatus || 'saved').replace(/-/g, ' '))
-                    ]),
-                    h('p', {}, opp.summary?.slice(0, 140) + '...'),
-                    h('a', { href: `#/detail/${opp.slug}`, className: 'btn-ghost' }, 'View Details')
-                ])))
+                    h(Button, { type: 'text', onClick: () => { Filters.reset(); setQuick('all'); } }, 'Reset all filters')
+                ]) : h('div', { className: 'card-list' }, displayed.map(opp => {
+                    const st = UI.deadlineState(opp);
+                    const tier = UI.valueTier(opp);
+                    return h('article', { className: `card-item is-${st.key}`, key: opp.id }, [
+                        h('h4', {}, opp.title),
+                        h('p', { className: 'card-provider' }, opp.provider),
+                        h('div', { className: 'card-meta' }, [
+                            h('span', { className: 'tag tag-country' }, opp.country),
+                            h('span', { className: `tag tag-deadline-${st.key}` }, st.label),
+                            h('span', { className: `tag tag-value-${tier.key}` }, tier.label),
+                            h('span', { className: `tag tag-status-${opp.applicationStatus || 'saved'}` }, (opp.applicationStatus || 'saved').replace(/-/g, ' '))
+                        ]),
+                        opp.deadline && h('p', { className: 'card-deadline' }, `Deadline ${opp.deadlineHuman || opp.deadline}`),
+                        h('p', {}, opp.summary?.slice(0, 140) + '...'),
+                        h('a', { href: `#/detail/${opp.slug}`, className: 'btn-ghost' }, 'View Details')
+                    ]);
+                }))
             ])
         ]);
     }
@@ -651,14 +718,15 @@ const App = (function() {
 
         React.useEffect(() => {
             const unsub = DataStore.onChange(d => {
-                const ops = d?.opportunities || [];
+                // Passed opportunities are hidden from the journal views.
+                const ops = (d?.opportunities || []).filter(o => UI.deadlineState(o).key !== 'passed');
                 const byUni = {};
                 ops.forEach(opp => {
                     (opp.universities || [opp.provider]).forEach(uni => {
                         if (!byUni[uni]) byUni[uni] = { name: uni, country: opp.country, count: 0, fullRides: 0, nextDeadline: null, opportunities: [] };
                         byUni[uni].count++;
                         if (opp.fundingPercent >= 100) byUni[uni].fullRides++;
-                        if (opp.deadline && opp.deadlineStatus !== 'past') {
+                        if (opp.deadline && UI.deadlineState(opp).key !== 'passed') {
                             if (!byUni[uni].nextDeadline || opp.deadline < byUni[uni].nextDeadline) {
                                 byUni[uni].nextDeadline = opp.deadline;
                             }
@@ -725,6 +793,9 @@ const App = (function() {
             if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         };
 
+        const st = UI.deadlineState(opp);
+        const tier = UI.valueTier(opp);
+
         return h('div', { className: 'page detail' }, [
             h('div', { className: 'detail-header' }, [
                 h('div', { className: 'detail-heading' }, [
@@ -732,13 +803,16 @@ const App = (function() {
                     h('h1', {}, opp.title),
                     h('p', { className: 'detail-provider' }, opp.provider),
                     h('div', { className: 'detail-badges' }, [
-                        h('span', { className: `tag tag-status-${opp.fundingPercent >= 100 ? 'full-ride' : 'partial'}` }, `${opp.fundingPercent}% ${opp.fundingType}`),
-                        h('span', { className: `tag tag-status-${opp.deadlineStatus}` }, UI.statusLabel(opp.deadlineStatus)),
+                        h('span', { className: `tag tag-value-${tier.key}` }, tier.label),
+                        h('span', { className: `tag tag-deadline-${st.key}` }, st.label),
                         h('span', { className: 'tag tag-country' }, opp.country)
                     ])
                 ]),
                 h('a', { href: opp.url, target: '_blank', className: 'btn btn-primary' }, 'Open Official Page')
             ]),
+
+            st.key === 'passed' && h('div', { className: 'alert alert-warning', role: 'status' },
+                `This opportunity closed ${Math.abs(st.days)} days ago. Check the official page for the next cycle.`),
 
             h('div', { className: 'tabs-wrap' }, [
                 h('button', { className: 'tab-btn active', onClick: jumpTo('detail-notes') }, 'My Notes'),

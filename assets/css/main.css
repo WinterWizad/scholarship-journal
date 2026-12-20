@@ -324,14 +324,14 @@ h2 {
 /* Card list grid */
 .card-list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
     gap: var(--space-4);
 }
 
 /* University list */
 .university-list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
     gap: var(--space-4);
 }
 
@@ -1744,4 +1744,97 @@ h2 {
         background: var(--accent);
     }
     .month-more { line-height: 1; }
+}
+
+/* ===== DEADLINE STATE & VALUE CUES ===== */
+/* Derived live from the date (never the stored snapshot), so a passed
+   opportunity always reads as passed even if the record is old. */
+.tag-deadline-urgent { background: var(--error-light); color: var(--error-color); }
+.tag-deadline-soon { background: var(--warning-light); color: var(--warning-color); }
+.tag-deadline-open { background: var(--primary-light); color: var(--accent); }
+.tag-deadline-passed { background: var(--surface-2); color: var(--muted); }
+.tag-deadline-none { background: var(--surface); color: var(--muted); }
+
+.tag-value-full { background: var(--primary-light); color: var(--accent); }
+.tag-value-high { background: var(--accent-light); color: var(--accent-text); }
+.tag-value-partial { background: var(--surface); color: var(--muted); }
+.tag-value-none { background: var(--surface); color: var(--muted); }
+
+.month-chip.chip-open { background: var(--primary-light); color: var(--accent-text); }
+.month-chip.chip-soon { background: var(--warning-light); color: var(--warning-color); }
+.month-chip.chip-urgent { background: var(--error-light); color: var(--error-color); }
+.month-chip.chip-passed { background: var(--surface-2); color: var(--muted); }
+.month-chip.chip-none { background: var(--surface); color: var(--muted); }
+.month-chip.chip-full { box-shadow: inset 0 0 0 1px #c9a22b; }
+
+.month-day.has-urgent { box-shadow: inset 0 0 0 1px var(--error-color); }
+.month-day.has-passed { opacity: 0.6; }
+.month-day.is-today.has-passed { opacity: 1; }
+
+.month-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-caption);
+    color: var(--muted);
+}
+.legend-item { display: inline-flex; align-items: center; gap: var(--space-1); }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.dot-urgent { background: var(--error-color); }
+.dot-open { background: var(--accent); }
+.dot-passed { background: var(--surface-2); border: 1px solid var(--border-color); }
+
+.deadline-when.is-urgent { color: var(--error-color); }
+.deadline-when.is-soon { color: var(--warning-color); }
+.deadline-when.is-passed { color: var(--muted); }
+.deadline-row.is-passed .deadline-title { color: var(--muted); }
+
+.quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+}
+.quick-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--border-radius-full);
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--muted);
+    font-size: var(--text-body-sm);
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.quick-chip:hover { border-color: var(--accent); color: var(--accent); }
+.quick-chip.is-active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.quick-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.card-item.is-urgent { border-color: var(--error-color); background: var(--error-light); }
+.card-item.is-soon { border-color: var(--warning-color); background: var(--warning-light); }
+.card-item.is-passed { opacity: 0.65; }
+.card-deadline { font-size: var(--text-body-sm); font-weight: 600; color: var(--muted); margin: 0; }
+
+/* Phone refinements for the new cues */
+@media (max-width: 860px) {
+    .month-chip.chip-urgent::before { background: var(--error-color); }
+    .month-chip.chip-soon::before { background: var(--warning-color); }
+    .month-chip.chip-passed::before { background: var(--muted); opacity: 0.5; }
+    .month-chip.chip-full { border-left: none; }
+    /* An expanded day must show readable titles, not bare dots */
+    .month-day.is-expanded .month-chip { height: auto; padding: 2px 6px; background: var(--primary-light); }
+    .month-day.is-expanded .month-chip.chip-urgent { background: var(--error-light); }
+    .month-day.is-expanded .month-chip.chip-soon { background: var(--warning-light); }
+    .month-day.is-expanded .month-chip.chip-passed { background: var(--surface-2); }
+    .month-day.is-expanded .month-chip .chip-label { display: block; }
+    .month-day.is-expanded .month-chip::before { display: none; }
+    .tabs-wrap { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+    .tabs-wrap::-webkit-scrollbar { display: none; }
+    .tab-btn { flex: none; }
+    .detail-header .btn { width: 100%; justify-content: center; }
 }
